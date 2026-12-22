@@ -1,0 +1,173 @@
+---
+import { Font } from 'astro:assets';
+import site from '../../site.config';
+import Appearance from '../components/Appearance.astro';
+import { getNav, getNotes, profileLinks } from '../lib/content';
+import { modes, swatches, themeCss } from '../lib/theme';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  article?: boolean;
+  noindex?: boolean;
+}
+const { title, description = site.description, article = false, noindex = false } = Astro.props;
+
+const pageTitle = title ? `${title} · ${site.name}` : site.name;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const nav = await getNav();
+const hasNotes = (await getNotes()).length > 0;
+const { theme } = site;
+// Which saved choices are still valid, so removing a palette can't leave a visitor with a broken page.
+const allowed = Object.fromEntries(
+  Object.entries({ mode: modes, palette: swatches })
+    .filter(([name]) => (site.visitorControls as string[]).includes(name))
+    .map(([name, options]) => [name, options.map((o) => o.id)]),
+);
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  url: site.url,
+  jobTitle: site.job.title,
+  worksFor: { '@type': 'Organization', name: site.job.company, url: site.job.url },
+  workLocation: { '@type': 'Place', name: site.job.place },
+  knowsAbout: site.job.focus,
+  sameAs: profileLinks.filter((l) => l.url.startsWith('http')).map((l) => l.url),
+};
+---
+
+<!doctype html>
+<html
+  lang={site.language}
+  data-mode={theme.mode}
+  data-palette={theme.palette}
+  data-corners={theme.corners}
+  data-width={theme.width}
+  data-text={theme.textSize}
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    {hasNotes && <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" />}
+    <meta property="og:title" content={title ?? site.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:image" content={new URL('/social.png', site.url).href} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <Font cssVariable="--font-hanken" preload={[{ style: 'normal' }]} />
+    <Font cssVariable="--font-jetbrains" />
+    <style is:inline set:html={themeCss}></style>
+    <script is:inline define:vars={{ allowed }}>
+      // Runs before the first paint, so a saved look never flashes the default one.
+      try {
+        const saved = JSON.parse(localStorage.getItem('appearance') || '{}');
+        for (const name in allowed) {
+          if (allowed[name].includes(saved[name])) document.documentElement.dataset[name] = saved[name];
+        }
+      } catch {}
+    </script>
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="bar top">
+      <div class="wrap">
+        <nav aria-label="Main">
+          <ul>
+            <li><a href="/" aria-current={Astro.url.pathname === '/' ? 'page' : undefined}>Home</a></li>
+            {nav.map(({ label, href }) => (
+              <li><a href={href} aria-current={Astro.url.pathname.startsWith(href) ? 'page' : undefined}>{label}</a></li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <script is:inline>
+      // The light travels to the current tab from the tab of the page before, or from the edge of the
+      // window on a first visit. This runs before the first paint, so it never shows in the wrong place.
+      {
+        const travel = () => {
+          const tab = document.querySelector('nav [aria-current]');
+          if (!tab) return;
+          let last = null;
+          try {
+            last = sessionStorage.getItem('tab');
+            sessionStorage.setItem('tab', tab.getAttribute('href'));
+          } catch {}
+          const start = document.querySelector(`nav a[href="${last}"]`);
+          if (start === tab || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          const middle = (link) => { const box = link.getBoundingClientRect(); return box.left + box.width / 2; };
+          const distance = (start ? middle(start) : 0) - middle(tab);
+          const ease = (t) => 1 - (1 - Math.min(1, Math.max(0, t))) ** 3;
+          const light = [];
+          const tail = [];
+          for (let t = 0; t <= 1; t += 1 / 32) {
+            // The end of the tail leaves a moment after the light, and catches up as it arrives.
+            const [head, end] = [ease(t / 0.75), ease((t - 0.25) / 0.75)];
+            const translate = `${(1 - head) * distance}px`;
+            light.push({ translate, filter: `drop-shadow(0 0 ${6 * (1 - end)}px var(--bloom))` });
+            tail.push({ translate, width: `${(head - end) * Math.abs(distance)}px` });
+          }
+          tab.dataset.from = distance < 0 ? 'left' : 'right';
+          const duration = Math.min(950, 400 + Math.abs(distance) / 2);
+          tab.animate(light, { duration, pseudoElement: '::after' });
+          tab.animate(tail, { duration, pseudoElement: '::before' });
+        };
+        travel();
+        addEventListener('pageshow', (event) => event.persisted && travel());
+      }
+    </script>
+    <main id="main"><slot /></main>
+    <footer class="bar">
+      <div class="wrap close">
+        <ul class="links main">
+          {profileLinks.map(({ label, url }) => <li><a href={url} rel="me">{label}</a></li>)}
+        </ul>
+        <ul class="links">
+          {hasNotes && <li><a href="/rss.xml">RSS</a></li>}
+          {site.sourceUrl && <li><a href={site.sourceUrl}>Site source</a></li>}
+          {site.visitorControls.length > 0 && <li><Appearance /></li>}
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .top { border-bottom: 1px solid var(--line); overflow-x: clip; }
+  nav ul { --gap: clamp(0.9rem, 5vw, 2.1rem); display: flex; flex-wrap: wrap; gap: 0 var(--gap); list-style: none; padding: 0; }
+  nav li:first-child { margin-right: auto; }
+  nav a { position: relative; display: block; padding: 1.35rem 0 1.25rem; }
+  /* A light on the line marks the current tab. While it travels there, `::before` is its tail.
+     Its faded ends stay inside the gap between two tabs. */
+  nav [aria-current] { --bloom: light-dark(transparent, var(--glow)); --fade: min(1.25rem, var(--gap)); }
+  nav [aria-current]::before, nav [aria-current]::after {
+    content: ''; position: absolute; bottom: -1px; height: 2px; pointer-events: none;
+  }
+  nav [aria-current]::after {
+    inset-inline: calc(-1 * var(--fade));
+    background: linear-gradient(90deg, transparent, var(--glow) var(--fade) calc(100% - var(--fade)), transparent);
+  }
+  nav [data-from]::before { width: 0; }
+  nav [data-from='left']::before { right: 50%; background: linear-gradient(to left, var(--glow), transparent); }
+  nav [data-from='right']::before { left: 50%; background: linear-gradient(to right, var(--glow), transparent); }
+  /* The menu stays put while the rest of the page fades to the next one. */
+  .top { view-transition-name: menu; }
+  :global(::view-transition-group(menu)), :global(::view-transition-new(menu)) { animation: none; }
+  :global(::view-transition-old(menu)) { display: none; }
+  footer { border-top: 1px solid var(--line); }
+  .close { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 1.25rem 3rem; padding-block: 2.75rem 3rem; }
+  .main { font-size: 1.35rem; letter-spacing: -0.01em; }
+  @media (forced-colors: active) {
+    nav [aria-current] { text-decoration: underline; }
+  }
+</style>

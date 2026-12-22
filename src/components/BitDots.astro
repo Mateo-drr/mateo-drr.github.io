@@ -1,0 +1,156 @@
+---
+import { models, sentence, sets, view, type SetId } from '../lib/bit';
+
+interface Props {
+  name: string; // unique per page, groups the radio buttons
+  show?: SetId[];
+  modelIds?: string[];
+}
+const { name, show = ['ace'], modelIds = ['deberta-mnli', 'qwen'] } = Astro.props;
+const chosen = modelIds.map((id) => models.find((m) => m.id === id)!);
+const v = view(modelIds[0]!, show[0]!);
+---
+
+<figure class="bit-dots" data-set={show[0]}>
+  <div class="controls">
+    <fieldset class="choices">
+      <legend>Model</legend>
+      <div>
+        {chosen.map((m, i) => (
+          <label><input type="radio" name={`${name}-model`} value={m.id} checked={i === 0} autocomplete="off" />{m.label}</label>
+        ))}
+      </div>
+    </fieldset>
+    {show.length > 1 && (
+      <fieldset class="choices">
+        <legend>Questions</legend>
+        <div>
+          {show.map((id, i) => (
+            <label><input type="radio" name={`${name}-set`} value={id} checked={i === 0} autocomplete="off" />{sets[id].label}</label>
+          ))}
+        </div>
+      </fieldset>
+    )}
+  </div>
+  <p class="sentence" aria-live="polite" set:html={sentence(v)} />
+
+  <div class="chart">
+    <div class="blocks" style={`--rows:${v.rows};--columns:${v.columns}`}>
+      {v.blocks.map((block) => (
+        <section data-truth={block.truth}>
+          <h3>Should be {block.truth}</h3>
+          <div class="grid" aria-hidden="true">{block.dots.map((a) => <i data-a={a} />)}</div>
+          <ul>
+            {block.parts.map((part) => (
+              <li data-answer={part.answer}>
+                <i data-a={part.answer} aria-hidden="true" />
+                <span>said {part.answer}{part.right && ', right'}</span>
+                <b class="num">{part.count.toLocaleString('en')}</b>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+  <figcaption class="muted">
+    One dot is <span data-unit>{v.unit === 1 ? 'one question' : `${v.unit} questions`}</span>, grouped by the right
+    answer. Its shape and colour show what Bit said. <span data-about>{sets[show[0]!].label}: {sets[show[0]!].about}.</span>
+  </figcaption>
+</figure>
+
+<script>
+  import { sentence, sets, view, type SetId } from '../lib/bit';
+
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+  for (const figure of document.querySelectorAll<HTMLElement>('.bit-dots')) {
+    const find = <T extends HTMLElement>(selector: string) => figure.querySelector<T>(selector)!;
+
+    const update = () => {
+      const model = find<HTMLInputElement>('input[name$="-model"]:checked').value;
+      const set = (figure.querySelector<HTMLInputElement>('input[name$="-set"]:checked')?.value ??
+        figure.dataset['set']) as SetId;
+      const v = view(model, set);
+
+      find('.sentence').innerHTML = sentence(v);
+      find('[data-unit]').textContent = v.unit === 1 ? 'one question' : `${v.unit} questions`;
+      find('[data-about]').textContent = `${sets[set].label}: ${sets[set].about}.`;
+      const blocks = find('.blocks');
+      blocks.style.setProperty('--rows', String(v.rows));
+      blocks.style.setProperty('--columns', String(v.columns));
+
+      for (const block of v.blocks) {
+        const section = find(`[data-truth="${block.truth}"]`);
+        const grid = section.querySelector<HTMLElement>('.grid')!;
+        while (grid.childElementCount > block.dots.length) grid.lastElementChild!.remove();
+        while (grid.childElementCount < block.dots.length) grid.append(document.createElement('i'));
+        let changed = 0;
+        block.dots.forEach((answer, i) => {
+          const dot = grid.children[i] as HTMLElement;
+          if (dot.dataset['a'] === answer) return;
+          // Each dot turns slightly after the last, so the change can be followed by eye.
+          dot.style.transitionDelay = calm.matches ? '' : `${Math.min(changed++ * 2, 450)}ms`;
+          dot.dataset['a'] = answer;
+        });
+        for (const part of block.parts) {
+          section.querySelector(`[data-answer="${part.answer}"] b`)!.textContent = part.count.toLocaleString('en');
+        }
+      }
+    };
+    figure.addEventListener('change', update);
+
+    // Pointing at dots, or at a count, singles out that answer within its group.
+    figure.addEventListener('pointerover', (event) => {
+      const target = event.target as HTMLElement;
+      const section = target.closest<HTMLElement>('section');
+      const answer = target.dataset['a'] ?? target.closest<HTMLElement>('[data-answer]')?.dataset['answer'];
+      for (const other of figure.querySelectorAll('section')) other.removeAttribute('data-focus');
+      if (section && answer) section.dataset['focus'] = answer;
+    });
+    figure.addEventListener('pointerleave', () => {
+      for (const other of figure.querySelectorAll('section')) other.removeAttribute('data-focus');
+    });
+  }
+</script>
+
+<style>
+  .bit-dots { display: grid; gap: 1.5rem; }
+  .controls { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; }
+  .sentence { max-width: 44rem; min-height: 4.8em; font-size: 1.1rem; }
+  .sentence :global(strong) { font-weight: 700; }
+  .chart { container-type: inline-size; }
+  .blocks {
+    /* Fit every column plus two gaps of two columns into the width available. */
+    --p: min(1.35rem, calc(100cqw / (var(--columns) + 4)));
+    display: flex; gap: calc(var(--p) * 2); align-items: start;
+  }
+  section { min-width: 7.5rem; }
+  h3 { margin-bottom: 0.7rem; font-size: 1.05rem; }
+  .grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--rows), var(--p)); grid-auto-columns: var(--p); }
+  .grid :global(i), li i {
+    --c: var(--yes); --d: var(--p);
+    width: calc(var(--d) * 0.74); height: calc(var(--d) * 0.74);
+    border: calc(var(--d) * 0.12) solid var(--c); background: var(--c); border-radius: 50%;
+  }
+  .grid :global(i[data-a='no']), li i[data-a='no'] { --c: var(--no); border-radius: 14%; }
+  .grid :global(i[data-a='idk']), li i[data-a='idk'] { --c: var(--muted); background: transparent; }
+  section[data-focus='yes'] .grid :global(i:not([data-a='yes'])),
+  section[data-focus='no'] .grid :global(i:not([data-a='no'])),
+  section[data-focus='idk'] .grid :global(i:not([data-a='idk'])) { opacity: 0.18; }
+  ul { list-style: none; padding: 0; margin-top: 0.8rem; max-width: 13rem; font-size: 0.94rem; }
+  li { display: grid; grid-template-columns: auto 1fr auto; gap: 0.55rem; align-items: center; padding-block: 0.12rem; }
+  li i { --d: 1.15rem; }
+  figcaption { font-size: 0.92rem; max-width: 31rem; }
+
+  @container (max-width: 40rem) {
+    .blocks { --p: calc(100cqw / 26); flex-direction: column; gap: 1.75rem; }
+    .grid { grid-auto-flow: row; grid-template-rows: none; grid-auto-rows: var(--p); grid-template-columns: repeat(26, var(--p)); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .grid :global(i) { transition: background-color 0.3s, border-color 0.3s, border-radius 0.3s, opacity 0.15s; }
+  }
+  @media (forced-colors: active) {
+    .grid :global(i), li i { forced-color-adjust: none; }
+  }
+</style>

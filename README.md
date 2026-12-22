@@ -1,0 +1,50 @@
+# mateo-drr.github.io
+
+Personal site, built with [Astro](https://astro.build) and published by GitHub Pages at <https://mateo-drr.github.io>.
+
+## First publish
+
+1. On GitHub, open **Settings → Pages** and set **Source** to **GitHub Actions**.
+2. Push to `main`. The **Actions** tab shows the build, which takes a minute or two.
+
+After that, every push to `main` updates the site. If a build fails, the version already online stays up and the Actions log says what to fix.
+
+## Change things
+
+| To change | Edit |
+| --- | --- |
+| Name, job, links, colours, corners, widths, menu, which projects are on the home page | [`site.config.ts`](site.config.ts) |
+| The Projects page | `src/data/projects.ts` |
+| The Papers page | `src/data/papers.ts` |
+| A project's own page | `src/content/projects/*.mdx`, listed with `page` in `src/data/projects.ts` |
+| The About page | `src/content/pages/about.md` |
+| Notes (blog posts) | `src/content/notes/*.md` |
+| Bit's results | `src/data/bit.json` |
+| Curves on the other project pages | `legion.json`, `virtual-intelligence.json` and `attention.json` in `src/data`, drawn by `src/components/LineChart.astro` |
+| The floor and the trail of light on the home page | `src/components/Floor.astro` |
+| Anything else about the design | `src/styles/global.css` and `src/components/` |
+
+**To add a project or a paper**, copy an entry in `src/data/projects.ts` or `src/data/papers.ts`.
+
+**To add a page or a note**, copy a file in its folder (each has a template), rename it and set `draft: false`. The file name becomes the address. Drafts and empty sections never appear online, including their menu links.
+
+**To add a palette**, copy a line in `palettes` in `site.config.ts`. It is one colour, the light. The build works out the rest for dark and light, and stops with an explanation if anything would be too faint.
+
+**To add a photo or PDF**, put it in `public/`. `public/cv.pdf` is served at `/cv.pdf`.
+
+## Preview on your computer
+
+You can edit and push without installing anything. To see changes first, install [Node.js](https://nodejs.org) 24 and run:
+
+```bash
+npm install
+npm run dev      # http://localhost:4321, updates as you type, shows drafts
+npm run build    # the same checks GitHub runs
+npm run check    # type errors
+```
+
+`public/social.png` is the picture shown when the site is shared. It is a plain image, so replace it if your name, job or the design changes. Its colours, and those of `public/favicon.svg`, don't follow the palette.
+
+## Credits
+
+Fonts are Hanken Grotesk and JetBrains Mono, both under the SIL Open Font License. Their licenses are in `src/assets/fonts/`.

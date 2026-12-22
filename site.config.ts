@@ -1,0 +1,69 @@
+import { defineSite } from './src/lib/site-schema';
+
+/**
+ * The one file to edit to change how the site looks and what it shows.
+ *
+ * - Anything left as '' is hidden, so nothing half-finished ever appears.
+ * - Typos and unknown options stop the build with a message that names the option.
+ */
+export default defineSite({
+  // ---------- who ----------
+  name: 'Mateo Rodríguez',
+  // The sentence next to the name on the home page, also given to search engines.
+  job: {
+    title: 'AI research / engineering',
+    company: 'Emotiva',
+    url: 'https://www.emotiva.ai/en/',
+    place: 'Milan, Italy',
+    focus: 'computer vision',
+  },
+  // Shown by search engines and link previews.
+  description:
+    'Mateo Rodríguez. AI research / engineering at Emotiva in Milan, Italy, working on computer vision. Projects, papers and contact.',
+  url: 'https://mateo-drr.github.io',
+  language: 'en',
+
+  // ---------- links (home page and footer) ----------
+  links: {
+    linkedin: 'https://www.linkedin.com/in/mateodrr',
+    github: 'https://github.com/Mateo-drr',
+    scholar: '',
+    huggingface: '',
+    email: '', // public once filled in, and spam bots will find it
+    cv: '', // e.g. '/cv.pdf', with the file placed in public/
+  },
+  // Anything else: { label: 'PyPI', url: 'https://…' }
+  extraLinks: [],
+
+  // ---------- look ----------
+  theme: {
+    mode: 'dark', // 'system' | 'light' | 'dark'
+    palette: 'cyan', // any id from `palettes` below
+    corners: 'soft', // 'sharp' | 'soft' | 'round'
+    width: 'normal', // 'narrow' | 'normal' | 'wide'
+    textSize: 'normal', // 'small' | 'normal' | 'large'
+  },
+
+  /**
+   * A palette is one colour: the light. Links, buttons and everything that glows are worked out from
+   * it. The room and the text stay the same. The build fails if any of it would be too faint to see.
+   * To add one, copy a line.
+   */
+  palettes: {
+    cyan: { label: 'Cyan', light: '#8be9ff' },
+    orange: { label: 'Orange', light: '#ff9d45' },
+    red: { label: 'Red', light: '#ff6a55' },
+    white: { label: 'White', light: '#eef3f5' },
+  },
+
+  // What visitors can change from "Appearance" in the footer. [] removes the button.
+  visitorControls: ['mode', 'palette'],
+
+  // ---------- structure ----------
+  // Pages with nothing published in them are left out on their own.
+  nav: ['projects', 'papers', 'notes', 'pages'],
+  // Projects on the home page, in order: an `id` or `page` from src/data/projects.ts.
+  featured: ['emotiva-v2', 'lung-ultrasound', 'torch-omni-tool', 'bit'],
+
+  sourceUrl: 'https://github.com/Mateo-drr/mateo-drr.github.io', // '' hides "Site source"
+});

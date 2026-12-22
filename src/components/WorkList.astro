@@ -1,0 +1,32 @@
+---
+// A title links only to a page on this site. Links that leave it are named after the description.
+import type { Work } from '../lib/content';
+
+interface Props { projects: Work[]; compact?: boolean | undefined }
+const { projects, compact = false } = Astro.props;
+---
+
+<ul class:list={{ compact }}>
+  {projects.map(({ title, line, page, links }) => (
+    <li>
+      <h3>{page ? <a href={page}>{title}</a> : title}</h3>
+      <p>
+        {line}{links.map((link) => <>{' '}<a href={link.url} aria-label={`${link.label}, ${title}`}>{link.label}</a></>)}
+      </p>
+    </li>
+  ))}
+</ul>
+
+<style>
+  ul { list-style: none; padding: 0; display: grid; gap: 1.9rem; max-width: 36rem; }
+  li { display: grid; gap: 0.3rem; align-content: start; }
+  p { color: var(--muted); }
+  p a { white-space: nowrap; }
+  p a:not(:last-child) { margin-right: 0.6em; }
+  .compact { gap: 1.3rem; font-size: 0.94rem; line-height: 1.5; }
+  .compact h3 { font-size: 1.06em; }
+  .compact li { gap: 0.15rem; }
+  @media (min-width: 56rem) {
+    .compact { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 2.75rem; max-width: none; }
+  }
+</style>

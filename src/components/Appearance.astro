@@ -1,0 +1,87 @@
+---
+import site from '../../site.config';
+import { modes, swatches } from '../lib/theme';
+
+const groups = [
+  { name: 'mode', legend: 'Light or dark', options: modes },
+  { name: 'palette', legend: 'Colours', options: swatches },
+].filter((group) => (site.visitorControls as string[]).includes(group.name));
+---
+
+<button class="open" type="button" popovertarget="appearance">Appearance</button>
+<div id="appearance" popover aria-label="Appearance">
+  <form>
+    {groups.map((group) => (
+      <fieldset class="choices">
+        <legend>{group.legend}</legend>
+        <div>
+          {group.options.map((option) => (
+            <label>
+              <input
+                type="radio"
+                name={group.name}
+                value={option.id}
+                checked={site.theme[group.name as 'mode' | 'palette'] === option.id}
+              />
+              {group.name === 'palette' && <span class="swatch" data-palette={option.id} aria-hidden="true" />}
+              {option.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    ))}
+    <div class="end">
+      <button class="reset" type="reset">Reset</button>
+      <button class="reset" type="button" popovertarget="appearance" popovertargetaction="hide">Close</button>
+    </div>
+  </form>
+</div>
+
+<script>
+  const panel = document.querySelector<HTMLElement>('#appearance');
+  const form = panel?.querySelector('form');
+  const root = document.documentElement;
+
+  if (panel && form) {
+    // The script in <head> has already applied the saved choice; show it in the controls.
+    for (const input of form.querySelectorAll('input')) {
+      input.checked = root.dataset[input.name] === input.value;
+    }
+    form.addEventListener('change', () => {
+      const choice = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      Object.assign(root.dataset, choice);
+      try { localStorage.setItem('appearance', JSON.stringify(choice)); } catch { /* private mode */ }
+    });
+    form.addEventListener('reset', () => {
+      requestAnimationFrame(() => {
+        for (const input of form.querySelectorAll('input')) input.checked = input.defaultChecked;
+        Object.assign(root.dataset, Object.fromEntries(new FormData(form)));
+        try { localStorage.removeItem('appearance'); } catch { /* private mode */ }
+      });
+    });
+  }
+</script>
+
+<style>
+  button { font: inherit; cursor: pointer; background: none; border: 0; padding: 0.4rem 0; }
+  .open { color: inherit; }
+  .open:hover, .reset:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  .reset { color: var(--ink); }
+  .end { display: flex; justify-content: space-between; }
+  #appearance {
+    position: fixed; inset: auto max(var(--gutter), calc((100vw - var(--page)) / 2)) 6.75rem auto;
+    width: min(24rem, calc(100vw - 2 * var(--gutter))); max-height: calc(100dvh - 8rem); overflow-y: auto;
+    margin: 0; padding: 1.5rem;
+    color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: calc(var(--radius) * 0.75);
+    box-shadow: 0 1rem 3rem rgb(0 0 0 / 0.22);
+  }
+  form { display: grid; gap: 1.25rem; }
+  .swatch {
+    width: 1.1rem; height: 1.1rem; border-radius: 50%;
+    background: var(--bg); border: 3px solid var(--glow); box-shadow: 0 0 0 1px var(--control);
+  }
+  /* A phone held sideways: use the full height, so that Close is in view. */
+  @media (max-height: 30rem) {
+    #appearance { bottom: 1.25rem; max-height: calc(100dvh - 2.5rem); }
+  }
+</style>

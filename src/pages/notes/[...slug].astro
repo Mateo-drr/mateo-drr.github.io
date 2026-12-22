@@ -1,0 +1,52 @@
+---
+// Serves /notes/ and every /notes/<file>/. With no published notes, neither exists.
+import { render } from 'astro:content';
+import Title from '../../components/Title.astro';
+import Base from '../../layouts/Base.astro';
+import { formatDate, getNotes } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const notes = await getNotes();
+  if (notes.length === 0) return [];
+  return [
+    { params: { slug: undefined }, props: { note: undefined } },
+    ...notes.map((note) => ({ params: { slug: note.id }, props: { note } })),
+  ];
+}
+const { note } = Astro.props;
+const rendered = note && (await render(note));
+---
+
+{note && rendered ? (
+  <Base title={note.data.title} description={note.data.description} article>
+    <article>
+      <Title title={note.data.title} asWritten />
+      <div class="wrap page split">
+        <p class="muted">
+          {formatDate(note.data.date)}{note.data.updated && `, updated ${formatDate(note.data.updated)}`}
+        </p>
+        <div class="prose"><rendered.Content /></div>
+      </div>
+    </article>
+  </Base>
+) : (
+  <Base title="Notes" description="Notes and write-ups.">
+    <Title title="Notes" />
+    <div class="wrap page">
+      <ul class="aside">
+        {(await getNotes()).map(({ id, data }) => (
+          <li>
+            <h3><a href={`/notes/${id}/`}>{data.title}</a>{data.draft && ' (draft)'}</h3>
+            <p class="muted">{data.description}</p>
+            <time class="muted" datetime={data.date.toISOString().slice(0, 10)}>{formatDate(data.date)}</time>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </Base>
+)}
+
+<style>
+  ul { list-style: none; padding: 0; display: grid; gap: 1.9rem; max-width: 40rem; }
+  li { display: grid; gap: 0.3rem; }
+</style>

@@ -1,0 +1,94 @@
+---
+title: Bit
+summary: A model that reads a short text and a question about it, then answers yes, no or idk.
+status: In progress
+started: 2026-10-22
+links:
+  - { label: Code, url: 'https://github.com/Mateo-drr/Bit' }
+# Delete the next line once the current Bit code is pushed to GitHub.
+linksNote: The public repository still holds an earlier version. The results here are from 2 December 2026, with code that is not public yet.
+---
+
+import BitAccuracy from '../../components/BitAccuracy.astro';
+import BitDots from '../../components/BitDots.astro';
+
+## The short version
+
+On questions like the ones it trained on, the best version of Bit is right 91% of the time. On short news texts, which it never trained on, a different version is best, at 64%. Most of the loss is one habit: it says yes or no when the text doesn't contain the answer.
+
+Two changes helped in different places. A larger backbone was best on familiar questions. Adding training examples that are on topic but unanswerable was best on the news texts.
+
+## What it looks like
+
+Bit gets the text and the question as one message. These five were written for this page and run once each on the DeBERTa + MNLI model. It got two right.
+
+| Text and question | Bit said | Right answer |
+| --- | --- | --- |
+| Paris is the capital of France. Is Paris in France? | yes (95%) | yes |
+| The match was moved to Friday because of the storm. Did the home team win? | idk (97%) | idk |
+| The library opens at nine and closes at five. Is the library open at noon? | no (96%) | yes |
+| The library opens at nine and closes at five. Is the library open on Sundays? | no (79%) | idk |
+| The match was moved to Friday because of the storm. Was the match played on Thursday? | yes (92%) | no |
+
+The percentages are the model's own confidence. Two of the three wrong answers came with more than 90%, so a high number is not a reason to trust it.
+
+## Results
+
+<BitAccuracy />
+
+Comparing the two DeBERTa rows is the cleanest test here, because they differ in one setting: 15,000 extra training examples from [MNLI](https://huggingface.co/datasets/nyu-mll/glue). They changed little on BoolQ_3L and added 16 points on ACE.
+
+Qwen differs from DeBERTa in size, training setup and input format all at once, so its row compares two whole systems and can't say which difference mattered.
+
+### Every question, one dot at a time
+
+<BitDots name="bit" show={['ace', 'instructions', 'boolq']} modelIds={['deberta', 'deberta-mnli', 'qwen']} />
+
+## Why idk is hard
+
+The main training set, BoolQ_3L, makes its idk questions by pairing a question with a text about something else. A model can learn to spot those by noticing that the topics don't match.
+
+Real unanswerable questions aren't like that. The text is about the right thing and simply doesn't say. MNLI has examples of this kind, statements that a text neither supports nor contradicts, and they are used here as extra idk training data.
+
+## How it works
+
+A pretrained language model reads the text and question. A small head on top turns its output into three scores, one per answer. The head uses two gated layers built on the Mish activation:
+
+```python
+class MishGLU(nn.Module):
+    def __init__(self, in_dim: int, out_dim: int, hid_dim: int):
+        super().__init__()
+        self.lin1 = nn.Linear(in_dim, hid_dim)
+        self.mish = nn.Mish()
+        self.lin2 = nn.Linear(in_dim, hid_dim)
+        self.out = nn.Linear(hid_dim, out_dim)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.out(self.mish(self.lin1(x)) * self.lin2(x))
+```
+
+- **DeBERTa** ([v3 base, already tuned on inference tasks](https://huggingface.co/MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli)) is trained in full for four epochs.
+- **Qwen** ([Qwen3-4B base](https://huggingface.co/Qwen/Qwen3-4B-Base)) stays frozen. Only small LoRA adapters and the head are trained, for one epoch, which fits on a 12 GB RTX 2060 and takes about two hours.
+
+There is also a voice mode. Whisper transcribes the question, Bit answers, and Piper reads the answer aloud, all on the local machine.
+
+## Data
+
+| Source | Used for | Questions |
+| --- | --- | --- |
+| [BoolQ_3L](https://github.com/CogComp/Yes-No-or-IDK) | training and testing | 14,141 to train, 4,861 to test |
+| [BoolQ natural perturbations](https://huggingface.co/datasets/tasksource/boolq-natural-perturbations) | training | about 4,100 |
+| [MNLI](https://huggingface.co/datasets/nyu-mll/glue) | training | 15,000 |
+| [ACE-YNQA](https://github.com/CogComp/Yes-No-or-IDK) | testing only | 999 |
+| [INSTRUCTIONS](https://github.com/CogComp/Yes-No-or-IDK) | testing only | 142 |
+
+A tenth of the BoolQ_3L training questions are held back to choose the best epoch. The test set is the published development set, minus 45 questions that appear with two contradictory labels.
+
+## Limits
+
+- **ACE and INSTRUCTIONS were read in the wrong layout.** Bit splits each message into a text and a question at the last full stop. The texts in these two sets have no full stop at the end, so in almost every case the whole message went into the question's place, with an empty text. Their scores may change once this is fixed.
+- **A few test texts were also in training.** The extra BoolQ examples were meant to skip every test text, but titles with brackets inside them slipped through. 48 of the 3,270 yes or no test questions have a text that the three models with that data also trained on.
+- **One run each.** Every model was trained once with one seed, so differences of a point or two mean nothing.
+- **ACE was not a blind test.** The MNLI examples were added after seeing the first ACE scores, so that gain may be a little flattering.
+- **INSTRUCTIONS is small.** With 142 questions built on far fewer texts, its scores are rough.
+- **BoolQ is public.** Qwen may have come across parts of it before any training here.

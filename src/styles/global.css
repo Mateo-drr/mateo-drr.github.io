@@ -1,0 +1,131 @@
+/* Colours come from src/lib/theme.ts. Sizes and corners react to the options in
+   site.config.ts through data-* attributes on <html>. */
+
+:root {
+  --font: var(--font-hanken);
+  --code-font: var(--font-jetbrains);
+  --radius: 1.4rem;
+  --page: 72rem;
+  --gutter: clamp(1.25rem, 4.5vw, 3rem);
+  --gap: clamp(4rem, 9vw, 7.5rem); /* above the footer */
+  font-size: 106.25%;
+}
+[data-corners='sharp'] { --radius: 0; }
+[data-corners='soft'] { --radius: 0.5rem; }
+[data-width='narrow'] { --page: 62rem; }
+[data-width='wide'] { --page: 84rem; }
+[data-text='small'] { font-size: 100%; }
+[data-text='large'] { font-size: 118.75%; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); color: var(--text); -webkit-text-size-adjust: 100%; scroll-padding-top: 1.5rem; scrollbar-color: var(--control) transparent; }
+body {
+  margin: 0; min-height: 100dvh; display: flex; flex-direction: column;
+  font-family: var(--font); line-height: 1.6; overflow-wrap: break-word;
+}
+main { flex: 1; }
+::selection { background: var(--ink); color: var(--on-ink); }
+.wrap { width: 100%; max-width: calc(var(--page) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
+
+h1, h2, h3 { font-weight: 500; line-height: 1.15; letter-spacing: -0.012em; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.4rem, 5vw, 3.6rem); font-weight: 300; line-height: 1.12; letter-spacing: 0; }
+.caps { font-size: clamp(1.9rem, 4vw, 3rem); letter-spacing: 0.08em; text-transform: uppercase; }
+h2 { font-size: 1.5rem; font-weight: 400; }
+h3 { font-size: 1.2rem; letter-spacing: -0.012em; }
+p, ul, ol, dl, figure, table, pre { margin: 0; }
+p, li, figcaption { text-wrap: pretty; }
+strong, b { font-weight: 600; }
+
+a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 3px; }
+.skip { position: absolute; left: -999px; padding: 0.5rem 1rem; }
+.skip:focus { left: var(--gutter); top: 0.75rem; z-index: 5; color: var(--ink); background: var(--surface); }
+.lead { font-size: clamp(1.2rem, 1.9vw, 1.4rem); line-height: 1.45; }
+.muted { color: var(--muted); }
+.num { font-variant-numeric: tabular-nums; }
+.links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1.5rem; list-style: none; padding: 0; }
+
+/* The menu and the footer: plain text links, underlined when pointed at. */
+.bar :is(a, button) { color: inherit; text-decoration-color: transparent; }
+.bar :is(a, button):hover { text-decoration-color: currentColor; text-decoration-thickness: 1px; }
+
+/* The grid inside every page: a heading, menu or date on the left, its content on the right. */
+.split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+@media (min-width: 56rem) {
+  .split { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 3rem; align-items: baseline; }
+}
+.page { padding-block: 1rem var(--gap); }
+.page.split { row-gap: 1.75rem; }
+/* Text that sits in the right column with nothing to its left. */
+@media (min-width: 56rem) {
+  .aside { margin-left: calc((100% - 3rem) * 4 / 11 + 3rem); }
+}
+/* Sections divided by hairlines. */
+.ruled > section + section { margin-top: clamp(2.5rem, 5vw, 3.75rem); padding-top: clamp(1.75rem, 3vw, 2.25rem); border-top: 1px solid var(--line); }
+
+code, pre { font-family: var(--code-font); font-variant-ligatures: none; }
+code { font-size: 0.86em; }
+:not(pre) > code { background: var(--sunken); padding: 0.12em 0.38em; border-radius: calc(var(--radius) * 0.25); overflow-wrap: anywhere; }
+pre {
+  background: var(--sunken) !important; padding: 1.1rem 1.3rem; border-radius: calc(var(--radius) * 0.6);
+  overflow-x: auto; line-height: 1.6; font-size: 0.84rem; tab-size: 4;
+}
+pre code { font-size: inherit; }
+:root {
+  --astro-code-background: var(--sunken);
+  --astro-code-foreground: var(--text);
+  --astro-code-token-comment: var(--muted);
+  --astro-code-token-keyword: var(--ink);
+  --astro-code-token-constant: var(--ink);
+  --astro-code-token-function: var(--text);
+  --astro-code-token-parameter: var(--text);
+  --astro-code-token-string: var(--text);
+  --astro-code-token-string-expression: var(--text);
+  --astro-code-token-punctuation: var(--text);
+  --astro-code-token-link: var(--ink);
+}
+
+table { border-collapse: collapse; width: 100%; font-size: 0.94rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.65rem 1rem 0.65rem 0; border-bottom: 1px solid var(--line); }
+thead th { color: var(--muted); font-weight: 500; vertical-align: bottom; }
+tbody th { font-weight: 600; }
+
+/* A row of radio buttons that looks like one control. */
+.choices { border: 0; padding: 0; margin: 0; min-width: 0; }
+.choices legend { padding: 0; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--muted); }
+.choices > div { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.choices label {
+  position: relative; display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer;
+  min-height: 2.5rem; padding: 0.35rem 1rem; font-size: 0.92rem; line-height: 1.2;
+  border: 1px solid var(--control); border-radius: var(--radius); background: var(--surface);
+}
+.choices input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.choices label:hover { background: var(--ink-soft); }
+.choices label:has(:checked) { background: var(--ink-soft); color: var(--ink); border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.choices label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* Long-form text: project pages, notes and plain pages. */
+.prose > * + * { margin-top: 1.15rem; }
+.prose > :first-child { margin-top: 0; }
+.prose > h2 { margin-top: 3.5rem; }
+.prose > h3 { margin-top: 2.25rem; }
+.prose > :is(p, ul, ol, h2, h3, blockquote) { max-width: 34rem; }
+.prose > :is(pre, table, figure) { margin-block: 1.9rem; }
+.prose :is(ul, ol) { padding-left: 1.2rem; }
+.prose li + li { margin-top: 0.5rem; }
+.prose li::marker { color: var(--muted); }
+.prose img { max-width: 100%; height: auto; border-radius: calc(var(--radius) * 0.6); }
+.prose blockquote { margin-inline: 0; padding-left: 1.5rem; color: var(--muted); font-style: italic; }
+
+/* A table too wide for a phone scrolls inside its own box instead of moving the whole page. */
+@media (max-width: 40rem) {
+  .prose > table { display: block; overflow-x: auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  html { scroll-behavior: smooth; }
+}
+@media (forced-colors: active) {
+  .choices label:has(:checked) { outline: 3px solid Highlight; }
+}

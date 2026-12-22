@@ -1,0 +1,91 @@
+---
+import { curve, size, snake, toX, toY } from '../lib/snake';
+
+interface Props { name: string }
+const { name } = Astro.props;
+const start = 0.5; // the layer's own starting value
+const xs = [-6, -3, 0, 3, 6];
+const ys = [-6, -3, 0, 3, 6, 9];
+const minus = (n: number) => String(n).replace('-', '−');
+---
+
+<figure class="snake">
+  <div class="slider">
+    <label for={`${name}-a`}>Frequency <var>a</var></label>
+    <input id={`${name}-a`} type="range" min="0.2" max="3" step="0.05" value={start} autocomplete="off" />
+    <output class="num" for={`${name}-a`}>{start.toFixed(2)}</output>
+  </div>
+  <svg viewBox={`-46 -12 ${size.width + 74} ${size.height + 52}`} role="img" aria-label="Line plot of the Snake activation next to the straight line y = x">
+    {ys.map((y) => (
+      <g><line class={y === 0 ? 'axis' : 'rule'} x1="0" x2={size.width} y1={toY(y)} y2={toY(y)} /><text x="-10" y={toY(y) + 5} text-anchor="end">{minus(y)}</text></g>
+    ))}
+    {xs.map((x) => <text x={toX(x)} y={size.height + 30} text-anchor="middle">{minus(x)}</text>)}
+    <path class="reference" d={`M${toX(-6)} ${toY(-6)}L${toX(6)} ${toY(6)}`} />
+    <text class="name" x={toX(5.1)} y={toY(3.9)} text-anchor="middle">y = x</text>
+    <path class="curve" d={curve(start)} />
+    <g class="cursor" visibility="hidden">
+      <line y1="0" y2={size.height} />
+      <circle r="5.5" />
+    </g>
+    <rect class="hit" x="0" y="0" width={size.width} height={size.height} />
+  </svg>
+  <p class="readout num"><span data-readout>Snake(2.00) = {snake(2, start).toFixed(2)}</span></p>
+  <figcaption class="muted">
+    <slot>One channel of the layer. Every channel starts at a = 0.5 and learns its own value.</slot>
+  </figcaption>
+</figure>
+
+<script>
+  import { curve, range, size, snake, toX, toY } from '../lib/snake';
+
+  for (const figure of document.querySelectorAll<HTMLElement>('.snake')) {
+    const slider = figure.querySelector('input')!;
+    const svg = figure.querySelector('svg')!;
+    const cursor = figure.querySelector<SVGGElement>('.cursor')!;
+    const readout = figure.querySelector('[data-readout]')!;
+    let x = 2;
+
+    const draw = () => {
+      const a = Number(slider.value);
+      const y = snake(x, a);
+      figure.querySelector('output')!.textContent = a.toFixed(2);
+      figure.querySelector('.curve')!.setAttribute('d', curve(a));
+      cursor.setAttribute('transform', `translate(${toX(x)} 0)`);
+      cursor.querySelector('circle')!.setAttribute('cy', String(toY(y)));
+      readout.textContent = `Snake(${x.toFixed(2)}) = ${y.toFixed(2)}`.replaceAll('-', '−');
+    };
+    slider.addEventListener('input', draw);
+    svg.addEventListener('pointermove', (event) => {
+      const box = svg.getBoundingClientRect();
+      const view = svg.viewBox.baseVal;
+      const at = ((event.clientX - box.left) / box.width) * view.width + view.x;
+      x = Math.min(range.x[1], Math.max(range.x[0], range.x[0] + (at / size.width) * (range.x[1] - range.x[0])));
+      cursor.setAttribute('visibility', 'visible');
+      draw();
+    });
+    svg.addEventListener('pointerleave', () => cursor.setAttribute('visibility', 'hidden'));
+  }
+</script>
+
+<style>
+  .snake { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; container-type: inline-size; }
+  .slider { display: grid; grid-template-columns: auto 1fr 3rem; gap: 1rem; align-items: center; }
+  .slider output { text-align: right; }
+  input { width: 100%; height: 2rem; accent-color: var(--ink); cursor: pointer; }
+  svg { width: 100%; height: auto; display: block; touch-action: pan-y; }
+  text { fill: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
+  line, path { vector-effect: non-scaling-stroke; }
+  .rule { stroke: var(--line); }
+  .axis { stroke: var(--control); }
+  .reference { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
+  .curve { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+  .cursor line { stroke: var(--control); }
+  .cursor circle { fill: var(--ink); stroke: var(--bg); stroke-width: 2; }
+  .hit { fill: transparent; }
+  .readout { font-family: var(--code-font); font-size: 0.9rem; }
+  figcaption { font-size: 0.92rem; max-width: 31rem; }
+  @container (max-width: 32rem) {
+    text { font-size: 25px; }
+    .cursor circle { r: 9px; }
+  }
+</style>

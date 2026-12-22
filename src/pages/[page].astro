@@ -1,0 +1,20 @@
+---
+// Every file in src/content/pages becomes a page of its own: about.md -> /about/
+import { render } from 'astro:content';
+import Title from '../components/Title.astro';
+import Base from '../layouts/Base.astro';
+import { getPages } from '../lib/content';
+
+export async function getStaticPaths() {
+  return (await getPages()).map((page) => ({ params: { page: page.id }, props: { page } }));
+}
+const { page } = Astro.props;
+const { Content } = await render(page);
+---
+
+<Base title={page.data.title} description={page.data.description}>
+  <article>
+    <Title title={page.data.title} />
+    <div class="wrap page"><div class="prose aside"><Content /></div></div>
+  </article>
+</Base>

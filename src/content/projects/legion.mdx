@@ -1,0 +1,75 @@
+---
+title: Legion
+summary: A sparse network that prunes and regrows its own neurons during training, based on which ones are active.
+status: Experiment
+started: 2025-06-07
+links:
+  - { label: Code, url: 'https://github.com/Mateo-drr/Legion/tree/multiLayer' }
+# Delete the next line once the current Legion code is pushed to GitHub.
+linksNote: The public code is from July 2025. The runs on this page are from 31 August 2025, with later changes that are not public yet.
+---
+
+import LineChart from '../../components/LineChart.astro';
+import runs from '../../data/legion.json';
+
+## The short version
+
+Legion starts as a small, fully connected network and decides for itself which neurons to keep. A neuron that stays silent on most images is cut. One whose score recovers can come back. When training stalls, the network can add a layer.
+
+On warped handwritten digits, the best run reached 92.0% accuracy with 38% fewer parameters than it started with. It didn't last. Every cut makes the layer start learning again, because of a bug, and each long run fell apart in the end.
+
+## How it decides
+
+The network has one hidden layer of 64 neurons with a ReLU activation, which outputs either zero or a positive number. That makes activity easy to measure: a neuron that outputs zero isn't doing anything for that image.
+
+1. After each epoch, a neuron counts as alive if it was active on more than 30% of the validation images.
+2. Its liveness is the average of that record over all epochs so far. The epochs with the lowest loss count most.
+3. Neurons with a liveness of 0.6 or less are cut, up to four more than last time, and only when validation loss has improved since the last cut.
+4. The list is worked out from the whole record every time, so a neuron can drop off it and return.
+
+This is the core of it, without the parts that are commented out:
+
+```python
+# Rank-based weighting (0 for best/lowest loss, higher ranks for worse loss)
+ranks = np.argsort(np.argsort(losses))  # Double argsort gives ranks
+weights = 1.0 / (ranks + 1)  # Higher weight for lower ranks (better performance)
+# Normalize weights to sum to 1
+weights = weights / np.sum(weights)
+
+matrix = deadMatrix(neuronStates, livenessTH)
+
+# Calculate rank-weighted average liveness
+liveness = np.average(matrix, axis=0, weights=weights)
+
+# Neurons below threshold
+toPrune = np.where(liveness <= livenessTH)[0]
+```
+
+A cut neuron is really gone. The layer is rebuilt with [sparselinear](https://pypi.org/project/sparselinear/), which stores only the connections that exist, so the network gets smaller instead of being filled with zeros.
+
+## Results
+
+<LineChart
+  series={[{ name: 'Accuracy', values: runs.accuracy }]}
+  step="Epoch" range={[0, 1]} ticks={[0, 0.25, 0.5, 0.75, 1]} xTicks={[1, 100, 200, 300, 400, 500, 656]}
+  start={454} percent marks={runs.rebuilt} marksName="Layer rebuilt"
+>
+  The best run, on the 10,000 MNIST test digits with a random change of perspective. The network trained on 60,000 others.
+</LineChart>
+
+Accuracy dropped after every one of the 37 rebuilds in this run. The rebuilt layer looks up its old weights under the wrong name, doesn't find them, and starts from fresh ones. The network then relearns, usually to a better score than before, until the next cut.
+
+| Run | Best accuracy | Size at that point | Last epoch |
+| --- | --- | --- | --- |
+| Up to 4 more cuts at a time | 92.0% (epoch 454) | 38% smaller | 9.8% (epoch 656) |
+| Up to 10 more cuts at a time | 83.7% (epoch 221) | 60% smaller | 16.9% (epoch 381) |
+| Up to 10 more cuts at a time | 77.5% (epoch 234) | 64% smaller | 14.0% (epoch 488) |
+
+Each of these runs also added one layer. The first run was gentler in other ways too: it cut neurons at a liveness of 0.6 instead of 0.7, and counted them as alive at 30% activity instead of 40%.
+
+## Limits
+
+- **Nothing to compare with.** There is no run of the same network without pruning, so these results show that the mechanism runs, not that it helps.
+- **The collapse is unexplained.** In the best run it began more than 100 epochs after the last rebuild, so the weight bug alone doesn't account for it.
+- **Few neurons came back.** In the best run the first layer regained a neuron twice, one at a time.
+- **These are not standard MNIST scores.** The test digits also decide which neurons are cut, and they are tilted and warped at random like the training ones.

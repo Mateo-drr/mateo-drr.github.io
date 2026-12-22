@@ -1,0 +1,85 @@
+---
+title: torch-omni-tool
+summary: A small PyTorch library of network blocks and layers, each a plain nn.Module you can import or copy into your own project.
+status: Released on PyPI
+started: 2024-07-26
+links:
+  - { label: Documentation, url: 'https://mateo-drr.github.io/torch-omni-tool/' }
+  - { label: PyPI, url: 'https://pypi.org/project/torch-omni-tool/' }
+  - { label: Code, url: 'https://github.com/Mateo-drr/torch-omni-tool' }
+---
+
+import SnakePlot from '../../components/SnakePlot.astro';
+
+## Try it
+
+It needs Python 3.12 or newer.
+
+```bash
+pip install torch-omni-tool
+```
+
+```python
+import torch
+from torch_omni_tool.blocks.ConvNeXtV2 import ConvNeXtBlock
+
+x = torch.randn(2, 64, 56, 56)
+y = ConvNeXtBlock(64)(x)  # [2, 64, 56, 56]
+```
+
+The block goes anywhere a PyTorch module goes. There is no trainer to adopt and no config format to learn.
+
+## Why it exists
+
+Useful blocks tend to be published inside research repositories, tied to one dataset, one training loop and one input shape. Reusing one usually means untangling it first. This library does that once per block: the layer on its own, typed, tested, and with a note on how it differs from the original code.
+
+## One layer up close
+
+Snake adds a learnable wave to a straight line, which lets a network continue a periodic signal beyond the range it saw in training. Drag <var>a</var> to see what a channel can learn, or point at the plot to read values.
+
+<SnakePlot name="omni">
+  One channel, using the layer's own formula, x + sin²(ax) / a. Every channel starts at a = 0.5 and learns its own value. Snake was proposed by [Liu Ziyin et al., 2020](https://arxiv.org/abs/2006.08195).
+</SnakePlot>
+
+```python
+from torch_omni_tool.activations import Snake
+
+act = Snake(64)  # 64 channels, 64 learnable frequencies
+```
+
+## Design rules
+
+- **Imports mirror the folders.** `blocks/RRDB` in the repository is `torch_omni_tool.blocks.RRDB` in code, so knowing where a file is means knowing how to import it.
+- **Dimensions are in the name.** `GRN1d`, `GRN2d` and `GRN3d` take 1D, 2D and 3D data, the way `nn.Conv2d` does.
+- **Arguments follow PyTorch.** Names and order match layers such as `nn.Conv2d` and `nn.BatchNorm2d`, down to `device` and `dtype`.
+- **Tests enforce the rules.** Exports, argument names, docstrings and paper citations are checked automatically, so a new block that breaks a convention fails the tests.
+
+## What is inside
+
+The blocks are re-implementations of published work. Each folder in the repository has the full citation and lists the differences from the reference code.
+
+| Block | Data | Paper |
+| --- | --- | --- |
+| ConvNeXt V1 and V2 | 2D | [Liu et al., 2022](https://arxiv.org/abs/2201.03545); [Woo et al., 2023](https://arxiv.org/abs/2301.00808) |
+| Global Response Normalization | 1D, 2D, 3D | [Woo et al., 2023](https://arxiv.org/abs/2301.00808) |
+| RepMoDE mixture of experts | 1D, 2D, 3D | [Zhou et al., 2023](https://arxiv.org/abs/2212.10066) |
+| RRDB from ESRGAN | 2D, 3D | [Wang et al., 2018](https://arxiv.org/abs/1809.00219) |
+| Squeeze-and-Excitation | 2D | [Hu et al., 2018](https://arxiv.org/abs/1709.01507) |
+| Sine position embedding | 2D | [Carion et al., 2020](https://arxiv.org/abs/2005.12872) |
+| Snake activation | 2D | [Liu Ziyin et al., 2020](https://arxiv.org/abs/2006.08195) |
+| Random local rotation | 2D, 3D | [Alomar et al., 2023](https://doi.org/10.3390/jimaging9020046) |
+| CutMix | 3D | [Yun et al., 2019](https://arxiv.org/abs/1905.04899) |
+
+Arguments, shapes and examples for each one are in the [API reference](https://mateo-drr.github.io/torch-omni-tool/stable/api/).
+
+## Known limits
+
+- `MoDEConv2d` only works with a kernel size of 5 and a stride of 1.
+- `PositionEmbeddingSine` fails for some channel counts, such as 6. Multiples of 4 are safe.
+- A causal `MoDEConv1d` with `conv_type="normal"` still sees future steps through its normalization. Use `conv_type="final"` when that matters.
+
+The [README](https://github.com/Mateo-drr/torch-omni-tool#known-issues) keeps the full list.
+
+## License
+
+The source is available for non-commercial use. The [license](https://github.com/Mateo-drr/torch-omni-tool/blob/main/LICENSE) has the exact terms.

@@ -1,0 +1,665 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-22T21:18:51.198Z",
+  "title": "Design System: Mateo Rodríguez",
+  "extensions": {
+    "colorMeta": {
+      "glow": {
+        "role": "primary",
+        "displayName": "Trail Cyan",
+        "canonical": "#8be9ff",
+        "tonalRamp": [
+          "#000e12",
+          "#002c35",
+          "#004b58",
+          "#007082",
+          "#2d91a6",
+          "#68b5c7",
+          "#a1d5e1",
+          "#daf4fa"
+        ]
+      },
+      "glow-light": {
+        "role": "primary",
+        "displayName": "Trail Cyan (light mode)",
+        "canonical": "#0096af",
+        "tonalRamp": [
+          "#000e12",
+          "#002c35",
+          "#004b59",
+          "#006f83",
+          "#0093ab",
+          "#5ab7cc",
+          "#99d6e5",
+          "#d7f5fc"
+        ]
+      },
+      "ink": {
+        "role": "primary",
+        "displayName": "Reading Cyan",
+        "canonical": "#8be9ff",
+        "tonalRamp": [
+          "#000e12",
+          "#002c35",
+          "#004b58",
+          "#007082",
+          "#2d91a6",
+          "#68b5c7",
+          "#a1d5e1",
+          "#daf4fa"
+        ]
+      },
+      "ink-light": {
+        "role": "primary",
+        "displayName": "Reading Cyan (light mode)",
+        "canonical": "#005766",
+        "tonalRamp": [
+          "#000e12",
+          "#002c35",
+          "#004b58",
+          "#256e7d",
+          "#498f9f",
+          "#79b2c0",
+          "#aad3dd",
+          "#dff3f8"
+        ]
+      },
+      "on-ink": {
+        "role": "neutral",
+        "displayName": "Room Black on Light",
+        "canonical": "#050b0f",
+        "tonalRamp": [
+          "#080c0e",
+          "#21272b",
+          "#3b4449",
+          "#5c656a",
+          "#7b858a",
+          "#a1a9ae",
+          "#c5cbcf",
+          "#eceff1"
+        ]
+      },
+      "on-ink-light": {
+        "role": "neutral",
+        "displayName": "Room Black on Light (light mode)",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#424242",
+          "#636363",
+          "#838383",
+          "#a8a8a8",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "ink-soft": {
+        "role": "primary",
+        "displayName": "Dim Blue",
+        "canonical": "#122938",
+        "tonalRamp": [
+          "#040c13",
+          "#172935",
+          "#2e4656",
+          "#4e6778",
+          "#6d8799",
+          "#95abbb",
+          "#bdcdd9",
+          "#e7f0f6"
+        ]
+      },
+      "ink-soft-light": {
+        "role": "primary",
+        "displayName": "Dim Blue (light mode)",
+        "canonical": "#dceefa",
+        "tonalRamp": [
+          "#070c10",
+          "#1d282f",
+          "#36454e",
+          "#566670",
+          "#768691",
+          "#9caab4",
+          "#c2ccd3",
+          "#eaeff3"
+        ]
+      },
+      "bg": {
+        "role": "neutral",
+        "displayName": "Room Black",
+        "canonical": "#050b0f",
+        "tonalRamp": [
+          "#080c0e",
+          "#21272b",
+          "#3b4449",
+          "#5c656a",
+          "#7b858a",
+          "#a1a9ae",
+          "#c5cbcf",
+          "#eceff1"
+        ]
+      },
+      "bg-light": {
+        "role": "neutral",
+        "displayName": "Room Black (light mode)",
+        "canonical": "#f8fafc",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252728",
+          "#414244",
+          "#626365",
+          "#828385",
+          "#a6a8a9",
+          "#c9cbcc",
+          "#eeeeef"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Panel Black",
+        "canonical": "#0c151b",
+        "tonalRamp": [
+          "#080c0f",
+          "#20282d",
+          "#3a444b",
+          "#5a656d",
+          "#7a858d",
+          "#9fa9b0",
+          "#c4ccd1",
+          "#ebeff2"
+        ]
+      },
+      "surface-light": {
+        "role": "neutral",
+        "displayName": "Panel Black (light mode)",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#424242",
+          "#636363",
+          "#838383",
+          "#a8a8a8",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "sunken": {
+        "role": "neutral",
+        "displayName": "Recess Black",
+        "canonical": "#0d171e",
+        "tonalRamp": [
+          "#070c0f",
+          "#1f282e",
+          "#39444c",
+          "#59656e",
+          "#79858e",
+          "#9ea9b2",
+          "#c4ccd2",
+          "#ebeff2"
+        ]
+      },
+      "sunken-light": {
+        "role": "neutral",
+        "displayName": "Recess Black (light mode)",
+        "canonical": "#eaeff3",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#242729",
+          "#3f4346",
+          "#606467",
+          "#7f8487",
+          "#a4a8ab",
+          "#c8cbcd",
+          "#edeff0"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Seam Grey",
+        "canonical": "#22333e",
+        "tonalRamp": [
+          "#060c11",
+          "#1b2831",
+          "#334551",
+          "#546672",
+          "#738693",
+          "#99aab6",
+          "#c0cdd5",
+          "#e9eff4"
+        ]
+      },
+      "line-light": {
+        "role": "neutral",
+        "displayName": "Seam Grey (light mode)",
+        "canonical": "#cad2d8",
+        "tonalRamp": [
+          "#090c0d",
+          "#22272b",
+          "#3d4348",
+          "#5d646a",
+          "#7d848a",
+          "#a2a9ae",
+          "#c6cbcf",
+          "#eceff1"
+        ]
+      },
+      "control": {
+        "role": "neutral",
+        "displayName": "Control Grey",
+        "canonical": "#6a7d8a",
+        "tonalRamp": [
+          "#060c11",
+          "#1b2831",
+          "#334551",
+          "#546673",
+          "#738693",
+          "#9aaab6",
+          "#c0cdd5",
+          "#e9eff4"
+        ]
+      },
+      "control-light": {
+        "role": "neutral",
+        "displayName": "Control Grey (light mode)",
+        "canonical": "#76828b",
+        "tonalRamp": [
+          "#080c0f",
+          "#20282d",
+          "#39444c",
+          "#59656e",
+          "#79858e",
+          "#9fa9b1",
+          "#c4ccd2",
+          "#ebeff2"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Cool White",
+        "canonical": "#e4edf2",
+        "tonalRamp": [
+          "#090c0d",
+          "#22272a",
+          "#3c4448",
+          "#5d6569",
+          "#7c8589",
+          "#a2a9ad",
+          "#c6cbce",
+          "#eceff0"
+        ]
+      },
+      "text-light": {
+        "role": "neutral",
+        "displayName": "Cool White (light mode)",
+        "canonical": "#0d171e",
+        "tonalRamp": [
+          "#070c0f",
+          "#1f282e",
+          "#39444c",
+          "#59656e",
+          "#79858e",
+          "#9ea9b2",
+          "#c4ccd2",
+          "#ebeff2"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Haze Grey",
+        "canonical": "#9aaab6",
+        "tonalRamp": [
+          "#070c10",
+          "#1e282f",
+          "#37444f",
+          "#576570",
+          "#768691",
+          "#9caab4",
+          "#c2ccd4",
+          "#eaeff3"
+        ]
+      },
+      "muted-light": {
+        "role": "neutral",
+        "displayName": "Haze Grey (light mode)",
+        "canonical": "#4b5a65",
+        "tonalRamp": [
+          "#070c10",
+          "#1d2830",
+          "#36444f",
+          "#566671",
+          "#768691",
+          "#9caab4",
+          "#c2ccd4",
+          "#eaeff3"
+        ]
+      },
+      "yes": {
+        "role": "tertiary",
+        "displayName": "Yes Blue",
+        "canonical": "#5b8dff",
+        "tonalRamp": [
+          "#000330",
+          "#02196a",
+          "#0e339e",
+          "#2d59c6",
+          "#4c7cec",
+          "#7ba5ff",
+          "#b1cbff",
+          "#e7efff"
+        ]
+      },
+      "yes-light": {
+        "role": "tertiary",
+        "displayName": "Yes Blue (light mode)",
+        "canonical": "#2a5fd8",
+        "tonalRamp": [
+          "#00042f",
+          "#00196b",
+          "#0230a7",
+          "#2357d0",
+          "#427af6",
+          "#79a6ff",
+          "#b0cbff",
+          "#e6efff"
+        ]
+      },
+      "no": {
+        "role": "tertiary",
+        "displayName": "No Orange",
+        "canonical": "#f0743c",
+        "tonalRamp": [
+          "#1a0400",
+          "#451500",
+          "#712800",
+          "#a53e00",
+          "#d2591b",
+          "#f1875a",
+          "#ffb79a",
+          "#ffe9e1"
+        ]
+      },
+      "no-light": {
+        "role": "tertiary",
+        "displayName": "No Orange (light mode)",
+        "canonical": "#e2571f",
+        "tonalRamp": [
+          "#1b0300",
+          "#471200",
+          "#742300",
+          "#a93800",
+          "#da4f13",
+          "#f98157",
+          "#ffb79e",
+          "#ffe9e2"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "name": {
+        "displayName": "Name",
+        "purpose": "The name on the home page, in spaced capitals. Smaller than other page titles on purpose."
+      },
+      "display": {
+        "displayName": "Display",
+        "purpose": "The titles of the other pages, in spaced capitals."
+      },
+      "display-as-written": {
+        "displayName": "Display as written",
+        "purpose": "Project names and note titles, in their own case."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Project titles, paper titles and small headings."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "The home page sentence and project summaries."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text, held to 34rem."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Text in choice controls. Captions and tables use nearby sizes."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Code blocks."
+      }
+    },
+    "shadows": [
+      {
+        "name": "panel-lift",
+        "value": "0 1rem 3rem rgb(0 0 0 / 0.22)",
+        "purpose": "The Appearance panel only."
+      },
+      {
+        "name": "trail-glow",
+        "value": "drop-shadow(0 0 1.5px light-dark(transparent, var(--glow))) drop-shadow(0 0 7px light-dark(transparent, var(--glow)))",
+        "purpose": "The core of the trail, in dark mode only."
+      },
+      {
+        "name": "travel-bloom",
+        "value": "drop-shadow(0 0 6px light-dark(transparent, var(--glow)))",
+        "purpose": "The menu light while it moves. It shrinks to 0 on arrival."
+      },
+      {
+        "name": "selected-ring",
+        "value": "inset 0 0 0 1px var(--ink)",
+        "purpose": "Makes the border of a selected choice 2px."
+      },
+      {
+        "name": "swatch-ring",
+        "value": "0 0 0 1px var(--control)",
+        "purpose": "Outline of a palette swatch."
+      },
+      {
+        "name": "marker-halo",
+        "value": "0 0 0 2px var(--bg)",
+        "purpose": "Separates the baseline mark from the accuracy bar."
+      }
+    ],
+    "motion": [
+      {
+        "name": "trail-draw",
+        "value": "three linear clip-path wipes: 0.95s, 0.75s, 0.5s",
+        "purpose": "The trail draws once in 2.2s. Off with reduced motion."
+      },
+      {
+        "name": "floor-light",
+        "value": "0.9s ease-out",
+        "purpose": "The lit panels drift after the mouse and fade in over 0.6s. Off on touch screens and with reduced motion."
+      },
+      {
+        "name": "menu-travel",
+        "value": "400ms plus 0.5ms per pixel, up to 950ms, cubic ease-out",
+        "purpose": "The menu light travels from the previous tab. The tail leaves a quarter of the way in and catches up. Off with reduced motion and inside one section."
+      },
+      {
+        "name": "button-fill",
+        "value": "0.2s ease",
+        "purpose": "Outlined buttons fill on hover."
+      },
+      {
+        "name": "dots-change",
+        "value": "0.3s ease, delay 2ms per dot up to 450ms",
+        "purpose": "Answer dots change colour and shape. Off with reduced motion."
+      },
+      {
+        "name": "dots-focus",
+        "value": "0.15s ease",
+        "purpose": "Other answers fade to 0.18 opacity."
+      },
+      {
+        "name": "page-change",
+        "value": "@view-transition { navigation: auto; }",
+        "purpose": "Browser default fade between pages. The menu is left out of it. Off with reduced motion, as is smooth scrolling."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "split",
+        "value": "56rem"
+      },
+      {
+        "name": "table",
+        "value": "40rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Outlined Button",
+      "kind": "button",
+      "refersTo": "button-outlined",
+      "description": "The profile links on the home page. LinkedIn and GitHub are equal.",
+      "html": "<a class=\"ds-button\" href=\"#\">LinkedIn</a>",
+      "css": ".ds-button { display: inline-block; font-family: var(--font-hanken, 'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif); line-height: 1.6; padding: 0.55rem 1.35rem; border: 1px solid var(--ink); border-radius: var(--radius, 0.5rem); color: var(--ink); text-decoration: none; transition: background 0.2s, color 0.2s; } .ds-button:hover, .ds-button:active { background: var(--ink); color: var(--on-ink); } .ds-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }"
+    },
+    {
+      "name": "Text Button",
+      "kind": "button",
+      "description": "Appearance, Reset and Close.",
+      "html": "<button class=\"ds-text-button\" type=\"button\">Reset</button>",
+      "css": ".ds-text-button { font-family: var(--font-hanken, 'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif); font-size: 1rem; padding: 0.4rem 0; border: 0; background: none; color: var(--ink); cursor: pointer; } .ds-text-button:hover, .ds-text-button:active { text-decoration: underline; text-underline-offset: 0.2em; } .ds-text-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }"
+    },
+    {
+      "name": "Choices",
+      "kind": "input",
+      "refersTo": "choice",
+      "description": "Radio buttons shown as a row of outlined boxes, here with palette swatches.",
+      "html": "<fieldset class=\"ds-choices\"><legend>Colours</legend><div><label><input type=\"radio\" name=\"ds-palette\" checked><span style=\"--c:#8be9ff\"></span>Cyan</label><label><input type=\"radio\" name=\"ds-palette\"><span style=\"--c:#ff9d45\"></span>Orange</label></div></fieldset>",
+      "css": ".ds-choices { font-family: var(--font-hanken, 'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif); border: 0; padding: 0; margin: 0; color: var(--text); } .ds-choices legend { padding: 0; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--muted); } .ds-choices div { display: flex; flex-wrap: wrap; gap: 0.4rem; } .ds-choices label { box-sizing: border-box; position: relative; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.5rem; padding: 0.35rem 1rem; font-size: 0.92rem; line-height: 1.2; border: 1px solid var(--control); border-radius: var(--radius, 0.5rem); background: var(--surface); cursor: pointer; } .ds-choices input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; } .ds-choices span { box-sizing: border-box; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: var(--bg); border: 3px solid var(--c); box-shadow: 0 0 0 1px var(--control); } .ds-choices label:hover, .ds-choices label:active { background: var(--ink-soft); } .ds-choices label:has(:checked) { background: var(--ink-soft); color: var(--ink); border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); } .ds-choices label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "description": "One row above a hairline. A short light on the line marks the current page. This shows it at rest; on the site it travels there from the previous tab.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Main\"><ul><li><a href=\"#\">Home</a></li><li><a href=\"#\" aria-current=\"page\">Projects</a></li><li><a href=\"#\">Papers</a></li><li><a href=\"#\">About</a></li></ul></nav>",
+      "css": ".ds-nav { font-family: var(--font-hanken, 'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif); line-height: 1.6; padding-inline: 1.25rem; background: var(--bg); color: var(--text); border-bottom: 1px solid var(--line); overflow-x: clip; } .ds-nav ul { display: flex; flex-wrap: wrap; gap: 0 clamp(0.9rem, 5vw, 2.1rem); list-style: none; margin: 0; padding: 0; } .ds-nav li:first-child { margin-right: auto; } .ds-nav a { position: relative; display: block; padding: 1.35rem 0 1.25rem; color: inherit; text-decoration: underline 1px transparent; text-underline-offset: 0.2em; } .ds-nav a:hover, .ds-nav a:active { text-decoration-color: currentColor; } .ds-nav a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; } .ds-nav [aria-current]::after { content: ''; position: absolute; inset-inline: -1.25rem; bottom: -1px; height: 2px; pointer-events: none; background: linear-gradient(90deg, transparent, var(--glow) 1.25rem calc(100% - 1.25rem), transparent); }"
+    },
+    {
+      "name": "Floor",
+      "kind": "custom",
+      "description": "The home page scene in its finished state, simplified: square corners and no reflection.",
+      "html": "<div class=\"ds-floor\" aria-hidden=\"true\"><svg viewBox=\"0 0 720 150\" preserveAspectRatio=\"xMidYMin slice\"><path class=\"ds-floor-tiles\" d=\"M0 145.3H720M0 78.7H720M0 56.4H720M0 45.3H720M0 38.7H720M0 34.2H720M0 31.0H720M0 28.7H720M0 26.8H720M0 25.3H720M0 24.1H720M0 23.1H720M0 22.3H720M0 21.5H720M0 20.9H720M0 20.3H720M0 19.8H720M0 19.4H720M0 19.0H720M0 18.7H720M0 18.3H720M0 18.1H720M0 17.8H720M0 17.6H720M0 17.3H720M0 17.1H720M-9467.6 149.9L3.8 17.0M-9260.7 149.9L11.3 17.0M-9053.8 149.9L18.8 17.0M-8846.9 149.9L26.3 17.0M-8640.0 149.9L33.8 17.0M-8433.1 149.9L41.3 17.0M-8226.2 149.9L48.8 17.0M-8019.3 149.9L56.3 17.0M-7812.4 149.9L63.8 17.0M-7605.5 149.9L71.3 17.0M-7398.6 149.9L78.8 17.0M-7191.7 149.9L86.3 17.0M-6984.8 149.9L93.8 17.0M-6777.9 149.9L101.3 17.0M-6571.0 149.9L108.8 17.0M-6364.1 149.9L116.3 17.0M-6157.2 149.9L123.8 17.0M-5950.3 149.9L131.3 17.0M-5743.4 149.9L138.8 17.0M-5536.6 149.9L146.3 17.0M-5329.7 149.9L153.8 17.0M-5122.8 149.9L161.3 17.0M-4915.9 149.9L168.8 17.0M-4709.0 149.9L176.3 17.0M-4502.1 149.9L183.8 17.0M-4295.2 149.9L191.3 17.0M-4088.3 149.9L198.8 17.0M-3881.4 149.9L206.3 17.0M-3674.5 149.9L213.8 17.0M-3467.6 149.9L221.3 17.0M-3260.7 149.9L228.8 17.0M-3053.8 149.9L236.3 17.0M-2846.9 149.9L243.8 17.0M-2640.0 149.9L251.3 17.0M-2433.1 149.9L258.8 17.0M-2226.2 149.9L266.3 17.0M-2019.3 149.9L273.8 17.0M-1812.4 149.9L281.3 17.0M-1605.5 149.9L288.8 17.0M-1398.6 149.9L296.3 17.0M-1191.7 149.9L303.8 17.0M-984.8 149.9L311.3 17.0M-777.9 149.9L318.8 17.0M-571.0 149.9L326.3 17.0M-364.1 149.9L333.8 17.0M-157.2 149.9L341.3 17.0M49.7 149.9L348.8 17.0M256.6 149.9L356.3 17.0M463.4 149.9L363.8 17.0M670.3 149.9L371.3 17.0M877.2 149.9L378.8 17.0M1084.1 149.9L386.3 17.0M1291.0 149.9L393.8 17.0M1497.9 149.9L401.3 17.0M1704.8 149.9L408.8 17.0M1911.7 149.9L416.3 17.0M2118.6 149.9L423.8 17.0M2325.5 149.9L431.3 17.0M2532.4 149.9L438.8 17.0M2739.3 149.9L446.3 17.0M2946.2 149.9L453.8 17.0M3153.1 149.9L461.3 17.0M3360.0 149.9L468.8 17.0M3566.9 149.9L476.3 17.0M3773.8 149.9L483.8 17.0M3980.7 149.9L491.3 17.0M4187.6 149.9L498.8 17.0M4394.5 149.9L506.3 17.0M4601.4 149.9L513.8 17.0M4808.3 149.9L521.3 17.0M5015.2 149.9L528.8 17.0M5222.1 149.9L536.3 17.0M5429.0 149.9L543.8 17.0M5635.9 149.9L551.3 17.0M5842.8 149.9L558.8 17.0M6049.7 149.9L566.3 17.0M6256.6 149.9L573.8 17.0M6463.4 149.9L581.3 17.0M6670.3 149.9L588.8 17.0M6877.2 149.9L596.3 17.0M7084.1 149.9L603.8 17.0M7291.0 149.9L611.3 17.0M7497.9 149.9L618.8 17.0M7704.8 149.9L626.3 17.0M7911.7 149.9L633.8 17.0M8118.6 149.9L641.3 17.0M8325.5 149.9L648.8 17.0M8532.4 149.9L656.3 17.0M8739.3 149.9L663.8 17.0M8946.2 149.9L671.3 17.0M9153.1 149.9L678.8 17.0M9360.0 149.9L686.3 17.0M9566.9 149.9L693.8 17.0M9773.8 149.9L701.3 17.0M9980.7 149.9L708.8 17.0M10187.6 149.9L716.3 17.0M10394.5 149.9L723.8 17.0\"/><path class=\"ds-floor-wall\" d=\"M160.0 176.4L300.0 61.3L300.0 64.2L160.0 186.1Z\"/><path class=\"ds-floor-wall\" d=\"M300.0 61.3L506.7 61.3L506.7 64.2L300.0 64.2Z\"/><path class=\"ds-floor-wall\" d=\"M506.7 61.3L433.3 36.7L433.3 38.1L506.7 64.2Z\"/><path class=\"ds-floor-wall\" d=\"M433.3 36.7L260.0 36.7L260.0 38.1L433.3 38.1Z\"/><path class=\"ds-floor-wall\" d=\"M260.0 36.7L353.3 13.6L353.3 13.7L260.0 38.1Z\"/><path class=\"ds-floor-wall\" d=\"M160.0 176.4L300.0 61.3L300.0 67.1L160.0 195.7Z\"/><path class=\"ds-floor-wall\" d=\"M300.0 61.3L506.7 61.3L506.7 67.1L300.0 67.1Z\"/><path class=\"ds-floor-wall\" d=\"M506.7 61.3L433.3 36.7L433.3 39.6L506.7 67.1Z\"/><path class=\"ds-floor-wall\" d=\"M433.3 36.7L260.0 36.7L260.0 39.6L433.3 39.6Z\"/><path class=\"ds-floor-wall\" d=\"M260.0 36.7L353.3 13.6L353.3 13.8L260.0 39.6Z\"/><path class=\"ds-floor-wall\" d=\"M160.0 176.4L300.0 61.3L300.0 70.0L160.0 205.3Z\"/><path class=\"ds-floor-wall\" d=\"M300.0 61.3L506.7 61.3L506.7 70.0L300.0 70.0Z\"/><path class=\"ds-floor-wall\" d=\"M506.7 61.3L433.3 36.7L433.3 41.0L506.7 70.0Z\"/><path class=\"ds-floor-wall\" d=\"M433.3 36.7L260.0 36.7L260.0 41.0L433.3 41.0Z\"/><path class=\"ds-floor-wall\" d=\"M260.0 36.7L353.3 13.6L353.3 13.9L260.0 41.0Z\"/><path class=\"ds-floor-wall\" d=\"M160.0 176.4L300.0 61.3L300.0 72.9L160.0 215.0Z\"/><path class=\"ds-floor-wall\" d=\"M300.0 61.3L506.7 61.3L506.7 72.9L300.0 72.9Z\"/><path class=\"ds-floor-wall\" d=\"M506.7 61.3L433.3 36.7L433.3 42.4L506.7 72.9Z\"/><path class=\"ds-floor-wall\" d=\"M433.3 36.7L260.0 36.7L260.0 42.4L433.3 42.4Z\"/><path class=\"ds-floor-wall\" d=\"M260.0 36.7L353.3 13.6L353.3 14.0L260.0 42.4Z\"/><path class=\"ds-floor-wall\" d=\"M160.0 176.4L300.0 61.3L300.0 75.8L160.0 224.6Z\"/><path class=\"ds-floor-wall\" d=\"M300.0 61.3L506.7 61.3L506.7 75.8L300.0 75.8Z\"/><path class=\"ds-floor-wall\" d=\"M506.7 61.3L433.3 36.7L433.3 43.9L506.7 75.8Z\"/><path class=\"ds-floor-wall\" d=\"M433.3 36.7L260.0 36.7L260.0 43.9L433.3 43.9Z\"/><path class=\"ds-floor-wall\" d=\"M260.0 36.7L353.3 13.6L353.3 14.1L260.0 43.9Z\"/><path class=\"ds-floor-wall\" d=\"M160.0 176.4L300.0 61.3L300.0 78.7L160.0 234.2Z\"/><path class=\"ds-floor-wall\" d=\"M300.0 61.3L506.7 61.3L506.7 78.7L300.0 78.7Z\"/><path class=\"ds-floor-wall\" d=\"M506.7 61.3L433.3 36.7L433.3 45.3L506.7 78.7Z\"/><path class=\"ds-floor-wall\" d=\"M433.3 36.7L260.0 36.7L260.0 45.3L433.3 45.3Z\"/><path class=\"ds-floor-wall\" d=\"M260.0 36.7L353.3 13.6L353.3 14.2L260.0 45.3Z\"/><path class=\"ds-floor-foot\" d=\"M160.0 234.2L300.0 78.7L506.7 78.7L433.3 45.3L260.0 45.3L353.3 14.2\"/><path class=\"ds-floor-top\" d=\"M160.0 176.4L300.0 61.3L506.7 61.3L433.3 36.7L260.0 36.7L353.3 13.6\"/></svg></div>",
+      "css": ".ds-floor { position: relative; overflow: hidden; background: var(--bg); mask-image: linear-gradient(#000 55%, transparent); } .ds-floor::before { content: ''; position: absolute; inset: 0 0 auto; margin-top: 1.667%; height: 1px; background: linear-gradient(90deg, transparent, var(--line) 25%, var(--glow) 49%, var(--line) 75%, transparent); } .ds-floor svg { display: block; width: 100%; height: auto; } .ds-floor .ds-floor-tiles { fill: none; stroke: var(--line); stroke-width: 0.5; mask-image: linear-gradient(transparent 9%, #000 37%); } .ds-floor .ds-floor-wall { fill: var(--glow); opacity: 0.07; } .ds-floor .ds-floor-foot { fill: none; stroke: var(--glow); stroke-width: 0.7; opacity: 0.3; } .ds-floor .ds-floor-top { fill: none; stroke: light-dark(var(--glow), color-mix(in oklab, var(--glow) 25%, #fff)); filter: drop-shadow(0 0 1.5px light-dark(transparent, var(--glow))) drop-shadow(0 0 7px light-dark(transparent, var(--glow))); }"
+    },
+    {
+      "name": "Page Title",
+      "kind": "custom",
+      "description": "The top of every page except the home page: the title in spaced capitals above a still strip of the floor.",
+      "html": "<header class=\"ds-title\"><h1>Papers</h1><div class=\"ds-strip\" aria-hidden=\"true\"><svg viewBox=\"0 0 720 150\" preserveAspectRatio=\"xMidYMin slice\"><path class=\"ds-floor-tiles\" d=\"M0 145.3H720M0 78.7H720M0 56.4H720M0 45.3H720M0 38.7H720M0 34.2H720M0 31.0H720M0 28.7H720M0 26.8H720M0 25.3H720M0 24.1H720M0 23.1H720M0 22.3H720M0 21.5H720M0 20.9H720M0 20.3H720M0 19.8H720M0 19.4H720M0 19.0H720M0 18.7H720M0 18.3H720M0 18.1H720M0 17.8H720M0 17.6H720M0 17.3H720M0 17.1H720M-9467.6 149.9L3.8 17.0M-9260.7 149.9L11.3 17.0M-9053.8 149.9L18.8 17.0M-8846.9 149.9L26.3 17.0M-8640.0 149.9L33.8 17.0M-8433.1 149.9L41.3 17.0M-8226.2 149.9L48.8 17.0M-8019.3 149.9L56.3 17.0M-7812.4 149.9L63.8 17.0M-7605.5 149.9L71.3 17.0M-7398.6 149.9L78.8 17.0M-7191.7 149.9L86.3 17.0M-6984.8 149.9L93.8 17.0M-6777.9 149.9L101.3 17.0M-6571.0 149.9L108.8 17.0M-6364.1 149.9L116.3 17.0M-6157.2 149.9L123.8 17.0M-5950.3 149.9L131.3 17.0M-5743.4 149.9L138.8 17.0M-5536.6 149.9L146.3 17.0M-5329.7 149.9L153.8 17.0M-5122.8 149.9L161.3 17.0M-4915.9 149.9L168.8 17.0M-4709.0 149.9L176.3 17.0M-4502.1 149.9L183.8 17.0M-4295.2 149.9L191.3 17.0M-4088.3 149.9L198.8 17.0M-3881.4 149.9L206.3 17.0M-3674.5 149.9L213.8 17.0M-3467.6 149.9L221.3 17.0M-3260.7 149.9L228.8 17.0M-3053.8 149.9L236.3 17.0M-2846.9 149.9L243.8 17.0M-2640.0 149.9L251.3 17.0M-2433.1 149.9L258.8 17.0M-2226.2 149.9L266.3 17.0M-2019.3 149.9L273.8 17.0M-1812.4 149.9L281.3 17.0M-1605.5 149.9L288.8 17.0M-1398.6 149.9L296.3 17.0M-1191.7 149.9L303.8 17.0M-984.8 149.9L311.3 17.0M-777.9 149.9L318.8 17.0M-571.0 149.9L326.3 17.0M-364.1 149.9L333.8 17.0M-157.2 149.9L341.3 17.0M49.7 149.9L348.8 17.0M256.6 149.9L356.3 17.0M463.4 149.9L363.8 17.0M670.3 149.9L371.3 17.0M877.2 149.9L378.8 17.0M1084.1 149.9L386.3 17.0M1291.0 149.9L393.8 17.0M1497.9 149.9L401.3 17.0M1704.8 149.9L408.8 17.0M1911.7 149.9L416.3 17.0M2118.6 149.9L423.8 17.0M2325.5 149.9L431.3 17.0M2532.4 149.9L438.8 17.0M2739.3 149.9L446.3 17.0M2946.2 149.9L453.8 17.0M3153.1 149.9L461.3 17.0M3360.0 149.9L468.8 17.0M3566.9 149.9L476.3 17.0M3773.8 149.9L483.8 17.0M3980.7 149.9L491.3 17.0M4187.6 149.9L498.8 17.0M4394.5 149.9L506.3 17.0M4601.4 149.9L513.8 17.0M4808.3 149.9L521.3 17.0M5015.2 149.9L528.8 17.0M5222.1 149.9L536.3 17.0M5429.0 149.9L543.8 17.0M5635.9 149.9L551.3 17.0M5842.8 149.9L558.8 17.0M6049.7 149.9L566.3 17.0M6256.6 149.9L573.8 17.0M6463.4 149.9L581.3 17.0M6670.3 149.9L588.8 17.0M6877.2 149.9L596.3 17.0M7084.1 149.9L603.8 17.0M7291.0 149.9L611.3 17.0M7497.9 149.9L618.8 17.0M7704.8 149.9L626.3 17.0M7911.7 149.9L633.8 17.0M8118.6 149.9L641.3 17.0M8325.5 149.9L648.8 17.0M8532.4 149.9L656.3 17.0M8739.3 149.9L663.8 17.0M8946.2 149.9L671.3 17.0M9153.1 149.9L678.8 17.0M9360.0 149.9L686.3 17.0M9566.9 149.9L693.8 17.0M9773.8 149.9L701.3 17.0M9980.7 149.9L708.8 17.0M10187.6 149.9L716.3 17.0M10394.5 149.9L723.8 17.0\"/></svg></div></header>",
+      "css": ".ds-title { font-family: var(--font-hanken, 'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif); background: var(--bg); color: var(--text); } .ds-title h1 { margin: 0; padding: 2.5rem 1.25rem 1.5rem; font-size: clamp(1.9rem, 4vw, 3rem); font-weight: 300; line-height: 1.12; letter-spacing: 0.08em; text-transform: uppercase; } .ds-strip { position: relative; height: max(6.5rem, 5.6vw); overflow: hidden; mask-image: linear-gradient(#000 30%, transparent); } .ds-strip::before { content: ''; position: absolute; inset: 0 0 auto; margin-top: 1.667%; height: 1px; background: linear-gradient(90deg, transparent, var(--line) 25%, var(--glow) 49%, var(--line) 75%, transparent); } .ds-strip svg { display: block; width: 100%; height: auto; } .ds-strip .ds-floor-tiles { fill: none; stroke: var(--line); stroke-width: 0.5; mask-image: linear-gradient(transparent 9%, #000 37%); }"
+    },
+    {
+      "name": "Work List Item",
+      "kind": "custom",
+      "description": "A title, a muted description and named links. The title is a link only when the project has a page here.",
+      "html": "<div class=\"ds-work\"><h3>Lung ultrasound robot</h3><p>Reads ultrasound images to help a robot arm hold its probe at a right angle to the lining of the lungs. <a href=\"#\" aria-label=\"Code, Lung ultrasound robot\">Code</a></p></div>",
+      "css": ".ds-work { font-family: var(--font-hanken, 'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif); display: grid; gap: 0.3rem; max-width: 36rem; line-height: 1.6; } .ds-work h3 { margin: 0; font-size: 1.2rem; font-weight: 500; line-height: 1.15; letter-spacing: -0.012em; color: var(--text); } .ds-work p { margin: 0; color: var(--muted); } .ds-work a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 0.2em; } .ds-work a:hover, .ds-work a:active { text-decoration-thickness: 2px; } .ds-work a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }"
+    },
+    {
+      "name": "Line Chart",
+      "kind": "custom",
+      "description": "A line chart with a readout that is also the legend. Example shape, not real results.",
+      "html": "<figure class=\"ds-chart\"><p><span>Epoch <b>4</b></span><span><i class=\"ds-chart-main\"></i>Validation loss</span><span><i></i>Training loss</span></p><svg viewBox=\"-10 -10 620 200\" role=\"img\" aria-label=\"Example line chart\"><path class=\"ds-chart-rule\" d=\"M0 0H600M0 60H600M0 120H600\"/><path class=\"ds-chart-axis\" d=\"M0 180H600M300 0V180\"/><path class=\"ds-chart-line\" d=\"M0 20L100 70L200 100L300 122L400 138L500 150L600 158\"/><path class=\"ds-chart-line ds-chart-first\" d=\"M0 40L100 74L200 92L300 104L400 110L500 113L600 114\"/><circle cx=\"300\" cy=\"122\" r=\"5\"/><circle class=\"ds-chart-first\" cx=\"300\" cy=\"104\" r=\"5\"/></svg><figcaption>Lower is better.</figcaption></figure>",
+      "css": ".ds-chart { font-family: var(--font-hanken, 'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif); margin: 0; display: grid; gap: 0.75rem; line-height: 1.6; color: var(--muted); } .ds-chart p { margin: 0; display: flex; flex-wrap: wrap; gap: 0.2rem 1.5rem; font-size: 0.94rem; font-variant-numeric: tabular-nums; } .ds-chart b { color: var(--text); font-weight: 500; } .ds-chart i { display: inline-block; width: 1.1rem; height: 2px; margin-right: 0.5rem; vertical-align: 0.28em; background: var(--muted); } .ds-chart .ds-chart-main { height: 3px; background: var(--ink); } .ds-chart svg { display: block; width: 100%; height: auto; } .ds-chart path { fill: none; vector-effect: non-scaling-stroke; } .ds-chart-rule { stroke: var(--line); } .ds-chart-axis { stroke: var(--control); } .ds-chart-line { stroke: var(--muted); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; } .ds-chart path.ds-chart-first { stroke: var(--ink); stroke-width: 2.5; } .ds-chart circle { fill: var(--muted); stroke: var(--bg); stroke-width: 2; } .ds-chart circle.ds-chart-first { fill: var(--ink); } .ds-chart figcaption { font-size: 0.92rem; max-width: 31rem; }"
+    },
+    {
+      "name": "Answer Key",
+      "kind": "custom",
+      "description": "The three data marks of the Bit chart. Colour and shape both carry the answer.",
+      "html": "<ul class=\"ds-key\"><li><i class=\"ds-key-yes\"></i>said yes</li><li><i class=\"ds-key-no\"></i>said no</li><li><i class=\"ds-key-idk\"></i>said idk</li></ul>",
+      "css": ".ds-key { font-family: var(--font-hanken, 'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif); list-style: none; margin: 0; padding: 0; font-size: 0.94rem; color: var(--text); } .ds-key li { display: flex; align-items: center; gap: 0.55rem; padding-block: 0.12rem; } .ds-key i { box-sizing: border-box; width: 0.85rem; height: 0.85rem; border: 0.14rem solid var(--yes); border-radius: 50%; background: var(--yes); } .ds-key .ds-key-no { border-color: var(--no); background: var(--no); border-radius: 14%; } .ds-key .ds-key-idk { border-color: var(--muted); background: transparent; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "One Light in a Dark Room",
+    "overview": "The look is inspired by the film Tron: Legacy (2010). It takes the film's atmosphere and restraint: a blue-black room, thin lines and one source of light. It does not take the film's logo, lettering, vehicles or characters.\n\nOn the home page, a trail of light runs across a floor of large panels to the horizon. It draws itself once and stays still. Every other page has its title above a short, still strip of the same floor. Below that there is only text and hairlines.\n\nThe site opens in dark mode. Light mode is the same room in blue-white. The site has no slogan hero, no dashboard home page and no general neon effects.",
+    "keyCharacteristics": [
+      "One light colour at a time. The room around it never changes hue.",
+      "Light is mostly drawn as thin lines. Solid fills are for the hovered button and chart bars.",
+      "Thin, spaced capitals for titles and regular text, in one typeface.",
+      "Hairline borders, small corners and outlined buttons.",
+      "One horizon on every page. The trail is on the home page only."
+    ],
+    "rules": [
+      {
+        "name": "The One Light Rule",
+        "body": "Only one light colour is on screen at a time. The palette changes the light and never the room.",
+        "section": "colors"
+      },
+      {
+        "name": "The Build Checks Contrast Rule",
+        "body": "The build stops if a colour is too faint in any palette or mode. The minimum is 7:1 for text, 4.5:1 for muted text, links and text on `ink`, and 3:1 for `glow`, control borders and data colours.",
+        "section": "colors"
+      },
+      {
+        "name": "The Data Stays Fixed Rule",
+        "body": "Yes is always blue and no is always orange. Shape repeats the meaning: yes is a filled circle, no is a filled rounded square, idk is a hollow circle.",
+        "section": "colors"
+      },
+      {
+        "name": "The Capitals for Page Titles Rule",
+        "body": "Spaced capitals are for the name and page titles only. Project names and note titles keep their own case. Section headings and labels are never in capitals.",
+        "section": "typography"
+      },
+      {
+        "name": "The Thin Titles Rule",
+        "body": "Weight 300 is only for the name and page titles. Everything else is 400 or heavier.",
+        "section": "typography"
+      },
+      {
+        "name": "The Scene Leads Rule",
+        "body": "On the home page the floor is the largest thing on screen. The name stays smaller than the titles of the other pages.",
+        "section": "typography"
+      },
+      {
+        "name": "The Quiet Home Rule",
+        "body": "The home page has the name, one sentence, profile buttons, the floor, four projects and two links onwards. It has no slogan and no charts.",
+        "section": "layout"
+      },
+      {
+        "name": "The Trail Glows Alone Rule",
+        "body": "Only the trail has a lasting blurred glow. The one exception is the menu light, which has a small bloom while it travels and none at rest. Text, buttons, borders and charts never glow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do add a palette by copying one line in `site.config.ts` with a `light` colour.",
+      "Do use the CSS variables from `src/lib/theme.ts`, so every palette and both modes keep working.",
+      "Do use `ink` for anything people read or press, and `glow` only for decoration.",
+      "Do link a project title only to a page on this site, and name external links after the description.",
+      "Do end opening motion within five seconds, keep it still afterwards, and show the finished state at once for reduced motion.",
+      "Do give all profile links the same button.",
+      "Do use `LineChart.astro` for new line charts, with the most important series first.",
+      "Do give every data colour a matching shape or written label.",
+      "Do start new pages with `Title.astro`, and set `asWritten` for names that have their own case.",
+      "Do build page content on the 4fr and 7fr split."
+    ],
+    "donts": [
+      "Don't make the name on the home page larger than the other page titles.",
+      "Don't put a slogan, charts or statistics panels on the home page.",
+      "Don't put the trail on other pages or add a second scene. Other pages use the still strip.",
+      "Don't use capitals for section headings, labels or project names.",
+      "Don't add glow to text, buttons, borders or charts, or to the menu light at rest.",
+      "Don't show two light colours together, except as swatches in the Appearance panel.",
+      "Don't use the film's logo, lettering, vehicles or characters.",
+      "Don't change the blue and orange of the Bit chart to match a palette.",
+      "Don't put projects in cards.",
+      "Don't load fonts, scripts or images from a third party."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "850e8facb5450280d5c29a87469f80b7bcaae0450b78ea40a4f0e850972ff438"
+  }
+}

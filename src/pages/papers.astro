@@ -1,0 +1,50 @@
+---
+import site from '../../site.config';
+import { me, sections } from '../data/papers';
+import Title from '../components/Title.astro';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Papers" description={`Papers, talks and theses by ${site.name}, on robot-assisted lung ultrasound and computer vision.`}>
+  <Title title="Papers" />
+  <div class="wrap page ruled">
+    {sections.map((section) => (
+      <section class="split">
+        <div>
+          <h2>{section.title}</h2>
+          {section.note && <p class="muted">{section.note}</p>}
+        </div>
+        <ul>
+          {section.papers.map((paper) => (
+            <li>
+              <h3 lang={paper.language}>
+                {paper.title}
+              </h3>
+              {paper.translation && <p>{paper.translation}</p>}
+              <p>
+                {paper.authors.map((author, i) => (
+                  <>{i > 0 && ', '}{author === me ? <strong>{author}</strong> : author}</>
+                ))}
+              </p>
+              <p>
+                <cite>{paper.venue}</cite>{paper.details && `, ${paper.details}`}, {paper.year}.
+                {paper.kind && `${paper.kind}.`}
+                {paper.doi && <a href={`https://doi.org/${paper.doi}`}>doi.org/{paper.doi}</a>}
+                {paper.link && <a href={paper.link.url} aria-label={`${paper.link.label}, ${paper.title}`}>{paper.link.label}</a>}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</Base>
+
+<style>
+  .split > div p { margin-top: 0.4rem; }
+  ul { list-style: none; padding: 0; display: grid; gap: 2.4rem; max-width: 36rem; }
+  li { display: grid; gap: 0.35rem; }
+  h3 { line-height: 1.35; text-wrap: pretty; }
+  li p { color: var(--muted); }
+  strong { color: var(--text); font-weight: 500; }
+</style>

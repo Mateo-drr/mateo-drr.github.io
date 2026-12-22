@@ -1,0 +1,86 @@
+---
+title: Attention from scratch
+summary: The Transformer from “Attention Is All You Need”, first built by hand and then with PyTorch’s own layers.
+status: Finished
+started: 2025-01-11
+links:
+  - { label: Code, url: 'https://github.com/Mateo-drr/AttentionFromScratch' }
+  - { label: Original paper, url: 'https://arxiv.org/abs/1706.03762' }
+---
+
+import LineChart from '../../components/LineChart.astro';
+import run from '../../data/attention.json';
+
+## The short version
+
+This is the Transformer written out piece by piece in PyTorch: attention, positions, masks, encoder and decoder. A second version rebuilds it from PyTorch's ready-made layers. The hand-built one follows [hkproj's pytorch-transformer](https://github.com/hkproj/pytorch-transformer).
+
+Both were trained to translate English book sentences into Italian. They learn to write sentences that look Italian, but not to translate well. The data is small, so the hand-built model starts memorizing it after eight epochs. The paper's translation score, BLEU, was never measured, so this rebuilds the paper's model without reproducing its results.
+
+## Attention by hand
+
+Every word asks a question (the query), offers a label (the key) and carries content (the value). The scores say how well each query matches each key, and the result is a mix of the values in those proportions.
+
+```python
+def attentionCalc(self, query, key, value, mask):
+    dk = query.shape[-1]
+
+    #swap the last two dimensions
+    attentionScores = (query @ key.transpose(-2, -1)) / math.sqrt(dk)
+    #the output of [b, numheads, seqlen, dk] @ [b, numheads, dk, seqlen]
+    #is [b,numheads,seqlen,seqlen]
+
+    #apply mask if available
+    if mask is not None:
+        attentionScores.masked_fill_(mask == 0, -1e9) #mask with -1e9 so softmax will put as zero
+
+    attentionScores = attentionScores.softmax(dim = -1)
+    if self.dropout is not None:
+        attentionScores = self.dropout(attentionScores)
+
+    #we go back to the og shape [b,numheads,seqlen,dk]
+    return (attentionScores @ value), attentionScores
+```
+
+## What differs from the paper
+
+The size is the paper's base model: 6 layers, 8 heads, a width of 512 and a feed-forward width of 2048. The rest is not identical.
+
+| | Paper | Hand-built version |
+| --- | --- | --- |
+| Task | English to German | English to Italian |
+| Data | about 4.5 million sentence pairs | 32,332, from [Opus Books](https://huggingface.co/datasets/Helsinki-NLP/opus_books) |
+| Normalization | after each step | before each step |
+| Activation | ReLU | Mish |
+| Learning rate | rises, then falls | constant |
+| Word embeddings | shared with the output layer | separate |
+
+## Results
+
+<LineChart
+  series={[{ name: 'Validation loss', values: run.validation }, { name: 'Training loss', values: run.training }]}
+  step="Epoch" range={[3, 6.5]} ticks={[3, 4, 5, 6]} xTicks={[1, 5, 10, 15, 20, 25]} start={8}
+>
+  The hand-built model over its one complete run, which took about eight and a half hours on an RTX 2060. Lower is better.
+</LineChart>
+
+Validation loss is best at epoch 8, at 5.39. After that the model keeps improving on sentences it has seen and gets worse on new ones. This run used an earlier version, with ReLU and a different order of normalization. The current version did about as well, with 5.41 in a shorter run.
+
+The PyTorch version was harder to train. At first its masks were the wrong way round: the hand-built code marks the words to keep, and PyTorch marks the words to ignore. The version that learned had this fixed and a learning rate 100 times lower. It reached 5.49 after 20 epochs, and wrote this:
+
+> — Sì , è un sorriso — disse , come è un ’ altra cosa che è un ’ altra , come un ’ altra , è stato molto .
+
+The correct translation begins “Sì, il divorzio — ripeté, arrossendo, Stepan Arkad’ic”. Both start with “yes” and have someone speaking. The rest of the meaning is missing.
+
+## The same attention on images
+
+In spring 2025 the hand-built attention was reused in a small Vision Transformer. It cuts an image into 16 squares and treats each square as a word. One extra learned “word” gathers the information, and the image is classified from it after two blocks. The code trains on handwritten digits (MNIST) or small photos (CIFAR-10).
+
+The model is written twice, with two different PyTorch functions cutting the squares. Given the same weights, both return exactly the same numbers, so choosing between them is a matter of taste. The repository records no scores for either.
+
+## Limits
+
+- **Only the PyTorch version of the translator runs as published.** The dataset code now has other names for the masks, and `main.py` still asks for the old ones. `mainRedux.py` works with the new ones.
+- **The sample may undersell the model.** The PyTorch version's translation loop leaves out the mask that hides later words, which it always had in training.
+- **More dropout than intended.** The hand-built residual connections ignore their setting of 0.1 and use PyTorch's default of 0.5.
+- **The runs are not strictly comparable.** Each one drew its own random validation sentences.

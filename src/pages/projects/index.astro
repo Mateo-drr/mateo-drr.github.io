@@ -1,0 +1,31 @@
+---
+import site from '../../../site.config';
+import Title from '../../components/Title.astro';
+import WorkList from '../../components/WorkList.astro';
+import Base from '../../layouts/Base.astro';
+import { getWork } from '../../lib/content';
+
+const groups = await getWork();
+---
+
+<Base title="Projects" description={`Machine learning, computer vision and engineering projects by ${site.name}, with code.`}>
+  <Title title="Projects" />
+  <div class="wrap page ruled">
+    {groups.map((group) => (
+      <section class="split">
+        <div class="heading">
+          <h2>{group.title}</h2>
+          {group.note && <p class="muted">{group.note}</p>}
+        </div>
+        <WorkList projects={group.projects} compact={group.compact} />
+      </section>
+    ))}
+  </div>
+</Base>
+
+<style>
+  p { margin-top: 0.4rem; }
+  @media (min-width: 56rem) {
+    .heading { position: sticky; top: 2rem; }
+  }
+</style>

@@ -1,0 +1,71 @@
+---
+title: Virtual Intelligence
+summary: A two-layer language model that swaps parts of the Transformer for small convolutions, built with the goal of matching GPT-2 small.
+status: Experiment
+started: 2025-02-27
+links:
+  - { label: Code, url: 'https://github.com/Mateo-drr/VI-VirtualIntelligence' }
+---
+
+import LineChart from '../../components/LineChart.astro';
+import run from '../../data/virtual-intelligence.json';
+
+## The short version
+
+The goal was a language model that writes as well as GPT-2 small while training on far less data, on one home graphics card. The model here has 2 layers where GPT-2 small has 12, and replaces some of the Transformer's parts with small convolutions that only look back a few words.
+
+Its longest run took 29 hours on an RTX 2060 and kept improving to the end. It was never compared with GPT-2, so the goal is still open. A normalization layer also lets each position see a summary of the words after it, so its loss is probably better than it should be.
+
+## What is different
+
+A Transformer layer has two parts. Attention lets each word gather information from earlier words, and a feed-forward block then processes each word on its own.
+
+- **Attention, built from convolutions.** Before attention, every word is turned into a query, a key and a value, usually by a plain matrix multiplication. Here each one is a causal convolution over the current word and the four before it. Its filter is a learned mix of five shapes: 5, 3 and 1 words wide, and two smoothed versions. The mixing idea comes from [RepMode](https://arxiv.org/abs/2212.10066), which was made for 3D microscopy images; this is a 1D version for text.
+- **No feed-forward network.** It is replaced by one causal convolution 7 words wide, with no activation.
+- **Sizes.** 2 layers, a width of 768, 12 heads, and 384 tokens of context. About 106 million parameters, nearly half of them in the input embeddings and the output layer. GPT-2 small has 124 million and 1,024 tokens of context.
+
+The five filter shapes are combined like this:
+
+```python
+for n in range(N):
+    weight_nth_sample = torch.einsum('oiw,o->oiw', expert_conv5x5, g[n, 0, :]) + \
+                       torch.einsum('oiw,o->oiw', expert_conv3x3, g[n, 1, :]) + \
+                       torch.einsum('oiw,o->oiw', expert_conv1x1, g[n, 2, :]) + \
+                       torch.einsum('oiw,o->oiw', expert_avg3x3, g[n, 3, :]) + \
+                       torch.einsum('oiw,o->oiw', expert_avg5x5, g[n, 4, :])
+    weights.append(weight_nth_sample)
+```
+
+The weights `g` come from a fixed input, because there is only one task. So the mix is learned during training, but it is the same for every sentence.
+
+## Data and training
+
+- **Text.** The sample of [RedPajama V2](https://huggingface.co/datasets/togethercomputer/RedPajama-Data-V2), English only. Pages are kept when they score above average for being English and for reading like ordinary text. Everything is lowercased and cut into pieces of 385 tokens, and 30% of them are used.
+- **Tokens.** A vocabulary of 30,000, learned from the same text.
+- **Training.** The [Lion](https://arxiv.org/abs/2302.06675) optimizer, batches of 24, mixed precision, and a learning rate cut by a fifth after each epoch.
+
+## Results
+
+<LineChart
+  series={[{ name: 'Validation loss', values: run.validation }, { name: 'Training loss', values: run.training }]}
+  step="Epoch" range={[2, 7]} ticks={[2, 3, 4, 5, 6, 7]} xTicks={[1, 3, 6, 9, 12]} start={12}
+>
+  The longest run, 12 epochs in 29 hours. The loss uses label smoothing, so even a perfect model would score about 1.36 here.
+</LineChart>
+
+Validation loss is below training loss all the way, because training runs with heavy dropout. The run had not levelled off when it ended.
+
+The log doesn't name the model class that ran. Its settings match the published code, which selects this model.
+
+## Also in the repository
+
+**Athame** is a separate model that writes a dictionary definition for a given word, trained on Webster's Unabridged Dictionary from Project Gutenberg. It has no held-out words yet, so it has no results.
+
+## Limits
+
+- **Never compared with GPT-2.** The comparison script in the repository stops with an error before it measures anything. The two models also use different tokens, so their losses can't be compared directly.
+- **The normalization looks ahead.** It normalizes each channel over the whole sequence, later words included.
+- **More dropout than intended.** The connections around each block ignore their setting of 0.1 and use PyTorch's default of 0.5.
+- **Validation is not fully separate.** Pieces of the same web page can end up in both training and validation.
+- **No sample text from this run.** Earlier, shorter runs only repeated words.
+- **Lowercase, without spaces.** The tokenizer loses capital letters and the spaces between words.

@@ -1,0 +1,77 @@
+---
+title: Cryp-Tor
+summary: A small GPT that reads daily prices one digit at a time and writes the next one.
+status: In progress
+started: 2024-03-17
+links:
+  - { label: Code, url: 'https://github.com/Mateo-drr/Cryp-Tor/tree/digit-transformer' }
+linksNote: This page is about the branch digit-transformer. The branch main holds the models from before it.
+---
+
+## The short version
+
+Cryp-Tor treats prices as text. It reads the last 63 closing prices of a coin, digit by digit, and writes the price of the next day the way a language model writes the next word. To look further ahead it reads its own answer and goes on.
+
+It doesn't predict prices yet. Its most likely answer is almost always the last price again, so it does as well as assuming that nothing will change, and no better.
+
+The project started in March 2024 with a different idea and has been rebuilt twice since.
+
+## Prices as text
+
+Every price is rounded to five significant figures and gets a line of its own. The whole alphabet has 15 symbols: ten digits, the decimal point, the line break, and marks for start, end and padding. The model that reads them has 8 layers and about 1.7 million parameters.
+
+A language model normally treats every wrong answer as equally wrong. For digits that makes no sense, because writing 2 instead of 1 is a smaller mistake than writing 9. So a second loss gives part of the credit to nearby digits:
+
+```python
+digits = torch.arange(10, device=config.device).float()
+distances = (digits.unsqueeze(0) - digits.unsqueeze(1)).abs()  # [10, 10], |i - j|
+# row i is a Gaussian centered on digit i: exp(-distance² / 2σ²), normalized to sum 1
+gaussian_matrix = torch.exp(-(distances**2) / (2 * config.sigma**2))
+gaussian_matrix = gaussian_matrix / gaussian_matrix.sum(dim=1, keepdim=True)
+soft_labels[digit_mask, :10] = gaussian_matrix[target[digit_mask]]
+```
+
+The first characters of a price also count up to four times more than the last ones, because they decide how large it is.
+
+## What it learns from
+
+The code collects daily closing prices from Yahoo Finance, from 2000 to the end of 2024. Besides coins it takes stocks from 21 markets, funds, indices, futures and currencies.
+
+- Each example is multiplied by a random number between 0.1 and 10, so the same pattern appears at many price levels.
+- Stretches with frozen prices, coins tied to the dollar and impossible jumps are left out.
+- Cardano, Solana, NEAR and Sui are kept for testing. So is anything that follows them, such as funds with their name, and the code stops if one of them slips in.
+
+## Results
+
+The repository records no scores. These come from running its own test with the published model on 22 December 2026. The model forecast a week of prices from 264 starting points in 2025 and January 2026, on the four coins it had not trained on.
+
+| Days ahead | Nothing changes | Most likely answer | Sampled forecast |
+| --- | --- | --- | --- |
+| 1 | 3.5% | 3.5% | 3.8% |
+| 3 | 5.5% | 5.5% | 7.9% |
+| 7 | 8.9% | 8.9% | 19.7% |
+
+The numbers are the average error as a share of the real price, so lower is better. “Nothing changes” repeats the last known price.
+
+- **The most likely answer** repeats the day before on more than 96% of the days. That is a sensible guess for a price, but it is not a forecast.
+- **The sampled forecast** is the middle of eight different futures drawn from the model. They swing more than three times as much as the real prices, and the error grows each day because the model reads its own mistakes. The table shows the calmest of three settings, and the others did worse.
+- **Up, down or about the same?** For the next day, the majority of the eight futures was right 36% to 39% of the time, depending on the setting. Always answering “down” would have been right 45% of the time.
+
+## Before this version
+
+| When | Model | Its answer |
+| --- | --- | --- |
+| March 2024 | a small LSTM | the closing price of the next 50 days |
+| April 2024 | a 12-layer transformer that also saw technical indicators | the next day's prices and volume |
+| December 2025 to February 2026 | linear, convolutional and attention models | buy, sell or wait |
+
+Until 16 April 2024 a mistake in cutting the data let the models see part of the answer: the target began on the last day of the input. Scores from before that date look better than they were. When the convolutional and attention models of the last row were added, both did worse than the plain linear one.
+
+The RSI, Parabolic SAR and Bollinger code of the early versions is by [JoelSerrao](https://github.com/JoelSerrao).
+
+## Limits
+
+- **The test coins also picked the model.** Training kept the version that did best on the same four coins and dates, so the scores above flatter it, if anything.
+- **The past is tidied up.** The stocks are today's largest companies. Those that failed along the way are missing.
+- **Only closing prices.** The model sees no trading volume, news or dates.
+- **It doesn't trade.** The trading simulation runs a simple rule, a 15-day average. The model is not connected to it.
