@@ -1,0 +1,47 @@
+---
+title: Audio over a noisy channel
+summary: A simulated radio link that carries two sound clips at once and repairs the transmission errors in one of them.
+status: Bachelor’s coursework, May 2020
+report: Report in Portuguese
+links:
+  - { label: Code, url: 'https://github.com/Mateo-drr/SignalProcessing' }
+---
+
+## The short version
+
+This MATLAB script simulates a whole communication system, from a sound file to the receiver. The first clip is compressed, protected against errors, sent through a channel that flips some of its bits, and repaired. Then it shares one radio signal with a second clip, and both are recovered at the other end.
+
+The repair is complete. The channel flips 37,020 bits, and every one of them can be corrected.
+
+## The digital half
+
+Both clips last 2.3 seconds. The first one goes through these steps:
+
+1. **Compression.** A Huffman code gives short codes to common sound levels and long codes to rare ones. This is lossless.
+2. **Protection.** A Hamming (7,4) code adds three check bits to every four bits of data. They are enough to find and fix one wrong bit in each group of seven.
+3. **Damage.** A ready-made list of errors flips about 3% of the bits.
+4. **Repair.** The check bits of each group point to the wrong bit, and the script flips it back.
+
+| First clip | |
+| --- | --- |
+| Theoretical minimum | 6.71 bits per sample |
+| Huffman code | 6.74 bits per sample, down from 8 |
+| Bits sent, with protection | 1,191,386 |
+| Groups of seven bits | 170,198 |
+| Groups with one error | 37,020 |
+| Groups with two or more | 0 |
+
+These figures were worked out again from the repository's files for this page. The script does the Hamming steps by hand and leaves the Huffman code to MATLAB.
+
+## The radio half
+
+The repaired clip is moved up to 1 MHz with amplitude modulation, and only the lower half of its band is kept, since both halves carry the same information. The second clip goes to 1.5 MHz with frequency modulation. Because they sit at different frequencies, the two can be added into one signal.
+
+The receiver filters each band out, demodulates it and brings it back to the original 44.1 kHz.
+
+## Limits
+
+- **The errors are kind.** No group of seven has more than one wrong bit, which is exactly what this code can fix. Real errors tend to come in bursts.
+- **The radio part has no noise.** Only the digital half is damaged.
+- **The filters are ideal.** They cut frequencies off perfectly, which real ones can't do.
+- **No quality score.** The recovered sound is compared by eye, on a plot.

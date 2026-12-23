@@ -1,0 +1,31 @@
+---
+title: Lap counter
+summary: A microcontroller that counts and times the laps of the robotics club’s self-driving car on its test track.
+status: Bachelor’s coursework, January 2020, with Juan Diego Sánchez
+report: Report in Portuguese
+---
+
+## The short version
+
+The robotics club at our polytechnic has a track to test a self-driving car. This device counts the laps, times each one and works out the speed. We wrote it in C for a PIC18F45K22 microcontroller and built the circuit in the Proteus simulator, where push buttons stand in for the sensors on the track.
+
+## Counting a lap
+
+Two sensors stand 45 cm apart. A lap counts when the car reaches the first one, but only if it has passed the second one since the last time. Rolling back and forth over one sensor adds nothing. The time between the two gives the speed.
+
+Each sensor interrupts whatever the program is doing, so a pass isn't missed while the screen is being updated. The clock counts in steps of 64 microseconds.
+
+## Running a race
+
+1. **Choose 1 to 10 laps**, with a knob or from a computer.
+2. **Start**, with the button or from the computer.
+3. **Follow it** on a small screen with the lap and the time. A buzzer sounds during the last lap.
+4. **Read the results** on the computer: the time of every lap, the speed, the total and the average.
+
+The computer is connected over a serial line and shows a text menu, so the device can also be used without its screen.
+
+## Limits
+
+- **Only simulated.** The report doesn't cover a test on the real track.
+- **One race at a time.** The next one erases the results.
+- **The first lap can be wrong in the results.** Each lap is the difference between two times in a list, and for the first one the program reads a place in memory before the list begins.

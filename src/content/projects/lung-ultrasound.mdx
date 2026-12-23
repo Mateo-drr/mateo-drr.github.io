@@ -1,0 +1,103 @@
+---
+title: Lung ultrasound robot
+summary: Reads ultrasound images to help a robot arm hold its probe at a right angle to the lining of the lungs.
+status: Master’s thesis, University of Trento
+started: 2024-03-26
+report: Thesis
+links:
+  - { label: Code, url: 'https://github.com/Mateo-drr/ALU-Autonomous-Lung-Ultrasound' }
+  - { label: Published abstract, url: 'https://doi.org/10.1121/10.0040273' }
+---
+
+import LineChart from '../../components/LineChart.astro';
+import Photos from '../../components/Photos.astro';
+import arm from '../../assets/projects/lung-ultrasound-arm.jpg';
+import plate from '../../assets/projects/lung-ultrasound-plate.jpg';
+
+## The short version
+
+In a lung scan, the picture is clearest when the probe is at a right angle to the pleura, the lining of the lungs. Finding that angle by hand takes practice. In my thesis a robot arm looks for it: it takes an image, scores it, moves the probe a little and tries again.
+
+It ran on a real arm and a real scanner, on two phantoms, which are stand-ins for a patient. Within 22 images it reliably found positions that it scored higher than where it began. In a simulation built from recorded images, it ended 2.5° from the right angle on average. The real arm was less precise.
+
+The work led to an abstract with F. Mento and L. Demi and to two talks, all on the [papers page](/papers/).
+
+## The setup
+
+- **Arm.** A UR5e, driven through ROS 2. It uses a [compliance controller](https://github.com/fzi-forschungszentrum-informatik/cartesian_controllers) from the FZI research center, which gives way when the probe meets resistance, so the arm doesn't press too hard. The repository has the CAD files of the flange that holds the probe.
+- **Scanner.** A ULA-OP research scanner, read from MATLAB. When the robot asks for an image, the raw signal is filtered around 6 MHz, shrunk to 512 × 128 and sent back over ROS.
+- **Practice.** The same movements also run in the CoppeliaSim simulator, with a package by Davide Nardi that connects it to ROS 2.
+
+<Photos
+  images={[
+    { src: arm, alt: 'A robot arm hanging from a frame above a model of a human chest, with a control tablet beside it.' },
+    { src: plate, alt: 'The white probe, held by the arm, touching a cut of meat on a steel plate in a plastic tub.' },
+  ]}
+>
+  The two phantoms: the arm above a model of a chest with ribs, and the probe on a cut of beef over a steel plate, which goes under water. Of the materials I compared, steel under water reflects ultrasound most like air does, so the plate stands in for the pleura.
+</Photos>
+
+## Scoring an image
+
+To learn what a well placed probe looks like, I moved it along eight paths over the plate. Each one tilted it from −20° to 20° in steps of one degree, which gave 328 images with a known angle. From these I picked the four measurements that drove the robot. The weights apply once all four are on the same scale:
+
+| Measured on the image | Weight |
+| --- | --- |
+| How sharply the brightness peaks at one depth. A tilted pleura is spread over many. | 1.50 |
+| How fast confidence falls with depth | −0.51 |
+| Average brightness | 0.18 |
+| How much fine detail there is | −0.05 |
+
+Confidence comes from a map that estimates how much of the signal reaches each point, by [Karamalis et al.](https://doi.org/10.1016/j.media.2012.07.005) A linear regression set the weights. Its target was a bell curve: 1 in the middle of the path, about 0.7 at 5° and almost 0 at 20°.
+
+## Finding the angle
+
+The probe can move in three directions and turn in three, and every image takes time. That suits Bayesian optimization, which builds a guess of the whole score from the few points it has and uses it to pick the next one.
+
+I rewrote the loop of [scikit-optimize](https://scikit-optimize.github.io/) so it can wait between steps while the arm moves. It works like this:
+
+1. The first three moves are random, within a small box around the start.
+2. The arm goes to the position, or gives up after five seconds.
+3. The score is stored under the position the arm really reached, not the one it was sent to.
+4. The search ends after 22 images, or earlier if the last five scores are good and steady.
+
+<LineChart
+  series={[
+    { name: 'Chest phantom', values: [0.003, 0.232, 0.37, 0.441, 0.443, 0.486, 0.487, 0.487, 0.495, 0.495, 0.568, 0.577, 0.597, 0.659, 0.675, 0.679, 0.68, 0.684, 0.684, 0.684, 0.684, 0.684] },
+    { name: 'Metal phantom with meat', values: [0.419, 0.438, 0.44, 0.51, 0.572, 0.574, 0.574, 0.574, 0.586, 0.586, 0.586, 0.588, 0.593, 0.613, 0.614, 0.614, 0.615, 0.615, 0.62, 0.62, 0.62, 0.62] },
+  ]}
+  step="Image" range={[0, 1]} ticks={[0, 0.25, 0.5, 0.75, 1]} xTicks={[1, 5, 10, 15, 22]} start={22}
+>
+  The best score so far, averaged over ten runs on each phantom in October 2024. Higher is better. A run that stopped early keeps its best score.
+</LineChart>
+
+Twelve of the 20 runs stopped by themselves. The other eight used all 22 images.
+
+## How close it got
+
+I took the steel plate to be level, so there the tilt of the probe is the error. Each run began 12° to 15° off. These are the averages over ten runs, next to the best image each run contained, which I picked by its position and by eye:
+
+| Image | Error in roll | Error in pitch |
+| --- | --- | --- |
+| Best one available | 1.8° ± 1.7° | 6.9° ± 6.1° |
+| Chosen by the robot | 3.6° ± 6.1° | 9.3° ± 6.2° |
+| Chosen by the final score | 4.1° ± 5.7° | 9.0° ± 6.3° |
+
+**The final score** came after these tests. I compared 14 measurements, in four families, and kept one from each. Average brightness now weighs the most. The robot was no longer available by then, so I could only apply the new score to images it had already taken. On the plate it picked five of the ten best images, where the first score picked four. On the chest it did worse.
+
+**The simulation** tests the final score as a search. I arranged the recorded images in a grid of 41 × 41 positions, added noise to some of them and ran the search 400 times, with 100 images each. It ended 2.5° from the right angle on average. The thesis gives ±3.25°, halfway between that and the 4° that the score itself suggests.
+
+## What I tried on the way
+
+- **Reinforcement learning.** Early on, I turned stored ultrasound images into a game: the picture is shifted and tilted, and a small network has 64 moves to straighten it. The training follows [PyTorch's DQN tutorial](https://docs.pytorch.org/tutorials/intermediate/reinforcement_q_learning.html). In all 21 runs with a saved summary, the last attempt still ran out of moves.
+- **A network that finds the pleura.** It marks the top and bottom of the pleura so that only that strip is scored. It is a U-Net of 12 million parameters with the mixed convolutions of [RepMode](https://arxiv.org/abs/2212.10066), trained on the same 328 images. It worked well on the plate, but it couldn't find the pleura of the chest phantom.
+
+## Limits
+
+- **The simulation is kinder than the robot.** It is built from the images that set the score, and it allows 100 tries instead of 22. The table shows what the real arm did.
+- **No true angle on the chest.** Its lungs aren't flat, so those results could only be judged by eye.
+- **Nothing to compare with.** The best of 22 tries goes up even with random moves, and there is no run of that kind to set against these.
+- **The weights in the table were checked on the images that set them.** All 328 also come from one session.
+- **The published version doesn't use the pleura network.** It runs on every image, but the strip that gets scored is always the same rows.
+- **Phantoms only.** Nothing here was tried on a person.
+- **You can't run it from the code alone.** Besides the arm and the scanner, it needs the images and a file with the scaling of the four measurements, and neither is in the repository.

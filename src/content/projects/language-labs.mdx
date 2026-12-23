@@ -1,0 +1,52 @@
+---
+title: Language labs
+summary: Eleven exercises on teaching computers to read, from counting words to fine-tuning BERT.
+status: Master’s coursework, 2023 to 2024
+links:
+  - { label: Code, url: 'https://github.com/Mateo-drr/NLULabs' }
+---
+
+## The short version
+
+These are my exercises for the Natural Language Understanding course at the University of Trento. The first eight use classic tools: word statistics, text classifiers, taggers and grammars. The last three train neural networks to predict the next word, to understand flight requests and to find opinions in reviews.
+
+The flight requests went best. The next-word models have a mistake: they never see the earlier words of their own sentence.
+
+## Predicting the next word
+
+Lab 9 starts from a simple recurrent network and adds one improvement at a time, on the Penn Treebank. Perplexity says how unsure the model is, so lower is better. Each score is the average of five runs.
+
+| Model | Perplexity |
+| --- | --- |
+| Simple recurrent network | 212.5 |
+| LSTM | 208.1 |
+| with dropout | 206.9 |
+| with the AdamW optimizer | 199.7 |
+| with shared input and output weights | 192.6 |
+| with variational dropout | 189.6 |
+
+The last two steps follow [a 2017 paper](https://arxiv.org/abs/1708.02182) by Merity and others.
+
+## Understanding a flight request
+
+Lab 10 reads requests from the ATIS dataset. It has to find what the person wants (the intent) and label the words that matter, such as cities and dates (the slots). The BERT version trains on both tasks together, following [this paper](https://arxiv.org/abs/1902.10909).
+
+| Model | Slots, F1 | Intent, F1 |
+| --- | --- | --- |
+| LSTM | 0.927 | 0.920 |
+| LSTM reading both ways, with dropout | 0.946 | 0.958 |
+| BERT | 0.956 | 0.975 |
+
+## Finding opinions
+
+Lab 11 has two parts:
+
+- **Movie reviews.** BERT first removes the sentences that only state facts. A simpler classifier then decides if the review is positive. Without the first step it is right 84.5% of the time, and with it 88.5%.
+- **Laptop reviews.** BERT marks the parts of a laptop that people mention, and whether they liked them. It finds the parts well (F1 of 0.907) but often gets the opinion wrong (0.416).
+
+## Limits
+
+- **The next-word models read in the wrong direction.** The batch and word dimensions are swapped, so the network runs across unrelated sentences. In a test, changing a word affected the next sentence in the batch and not the words after it.
+- **BERT is not reset between runs.** Each run continues from the one before, so its five runs are not independent.
+- **One score is left out.** The fact detector shows 99.2%, but it was checked on only 12 sentences per round, some of them already seen in training.
+- **One perfect score is a leak.** In lab 7, a name finder gets 100% because the answer is among its inputs.

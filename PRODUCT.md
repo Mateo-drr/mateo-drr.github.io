@@ -37,7 +37,7 @@ The site shows the work itself, including where it fails. Bit's page has its wro
 
 **Published now**
 
-- Home page with four selected projects, a Projects page with every project from the CV, a Papers page, an About page, and pages for Bit, torch-omni-tool, Legion, Virtual Intelligence, Attention from scratch and Cryp-Tor.
+- Home page with four selected projects, a Projects page sorted by kind of project (computer vision, language, machine learning, agents and planning, electrical engineering, apps), a page for every project with public code, a Papers page and an About page.
 - An "Appearance" panel in the footer where visitors change light or dark mode and the palette.
 
 **Built, but with nothing published**
@@ -73,7 +73,7 @@ The site shows the work itself, including where it fails. Bit's page has its wro
 
 ## Evidence on Hand
 
-- **Projects:** 24 entries in `src/data/projects.ts`, from the CV and the public repositories.
+- **Projects:** the order and groups are in `src/data/projects.ts`; the pages are in `src/content/projects`. They cover the CV, the public repositories, and three repositories shared with Nicola Debole.
 - **Papers:** one published meeting abstract, two talks, two theses and one acknowledgement in `src/data/papers.ts`. Both DOIs were checked on 22 December 2026.
 - **Bit:** results from 2 December 2026 in `src/data/bit.json`, explained in `src/content/projects/bit.mdx`. The best version scores 91% on questions like its training data. A different version is best on news texts it never trained on, at 64%. Each model was trained once.
 - **Bit's code:** the public repository holds an earlier version than the one that produced these results. `linksNote` in `bit.mdx` says so and should be deleted once the current code is pushed.
@@ -82,7 +82,7 @@ The site shows the work itself, including where it fails. Bit's page has its wro
 - **Current job:** "AI research / engineering" at Emotiva, named and linked on the About page.
 - **Emotiva V2:** third of 36 models on all seven metrics of the [CAT2000 leaderboard](https://saliency.tuebingen.ai/results_CAT2000.html), checked on 22 December 2026. The rank changes when models are added, so check it again before reusing it.
 
-There are no testimonials, client names, download counts or photos in the repository. Don't invent any.
+There are no testimonials, client names or download counts in the repository. Don't invent any. The few photos (`src/assets/projects/`) and the reports (`public/reports/`) come from the projects themselves.
 
 ## Product Principles
 

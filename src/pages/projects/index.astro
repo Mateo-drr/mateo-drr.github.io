@@ -5,27 +5,40 @@ import WorkList from '../../components/WorkList.astro';
 import Base from '../../layouts/Base.astro';
 import { getWork } from '../../lib/content';
 
-const groups = await getWork();
+const groups = (await getWork()).map((group) => ({ ...group, id: group.title.toLowerCase().replaceAll(' ', '-') }));
 ---
 
-<Base title="Projects" description={`Machine learning, computer vision and engineering projects by ${site.name}, with code.`}>
-  <Title title="Projects" />
+<Base title="Projects" description={`Computer vision, language, machine learning and electrical engineering projects by ${site.name}, with code.`}>
+  <Title title="Projects">
+    <nav aria-label="Kinds of project">
+      <ul class="links">{groups.map((group) => <li><a href={`#${group.id}`}>{group.title}</a></li>)}</ul>
+    </nav>
+  </Title>
   <div class="wrap page ruled">
     {groups.map((group) => (
-      <section class="split">
-        <div class="heading">
-          <h2>{group.title}</h2>
-          {group.note && <p class="muted">{group.note}</p>}
+      <section class="split" id={group.id}>
+        <h2>{group.title}</h2>
+        <div class="lists">
+          {group.projects.length > 0 && <WorkList projects={group.projects} />}
+          {group.coursework.length > 0 && (
+            <div>
+              <p class="muted">Coursework</p>
+              <WorkList projects={group.coursework} compact />
+            </div>
+          )}
         </div>
-        <WorkList projects={group.projects} compact={group.compact} />
       </section>
     ))}
   </div>
 </Base>
 
 <style>
-  p { margin-top: 0.4rem; }
+  nav ul { gap: 0.35rem 1.1rem; font-size: 0.94rem; }
+  nav a { color: var(--muted); text-decoration-color: transparent; }
+  nav a:hover { color: var(--ink); text-decoration-color: currentColor; text-decoration-thickness: 1px; }
+  .lists { display: grid; gap: 2.5rem; }
+  .lists p { font-size: 0.9rem; margin-bottom: 0.9rem; }
   @media (min-width: 56rem) {
-    .heading { position: sticky; top: 2rem; }
+    h2 { position: sticky; top: 2rem; }
   }
 </style>

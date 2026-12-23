@@ -1,0 +1,47 @@
+---
+title: Oven control
+summary: A temperature controller built from op-amps, with no processor, that heats a resistor and holds it at a set temperature.
+status: Bachelor’s coursework, May 2020, with Juan Diego Sánchez
+report: Report in Portuguese
+---
+
+## The short version
+
+You choose a temperature between 45 and 65 °C, and the circuit heats until it gets there and then stays. Everything is analog: the measuring, the comparing and the deciding are done with operational amplifiers and voltages between 0 and 5 V.
+
+We designed two controllers and compared them in simulation. The simple one keeps swinging around the target. The PID settles on it, but overshoots first.
+
+## The loop
+
+1. **Measure.** A thermistor changes its resistance with temperature, though not in a straight line. A 270 Ω resistor next to it and a constant current of 75 mA straighten it out, so that 45 °C becomes 0 V and 65 °C becomes 5 V. A filter removes noise above 10 Hz.
+2. **Compare.** An instrumentation amplifier subtracts the measurement from the target.
+3. **Decide.** An analog switch picks one of the two controllers.
+4. **Heat.** A 50 Hz triangle wave turns the controller's voltage into pulses. The longer the pulse, the more power goes into a 15 W resistor.
+5. **Cool.** A fan starts when the temperature is more than 4 °C off.
+
+Optocouplers carry the last two signals, so the power side has no electrical contact with the rest.
+
+To learn how the thermistor behaves, we heated it next to an LM35, a sensor with a known response, and wrote down pairs of values.
+
+## Two controllers
+
+| | On/off | PID |
+| --- | --- | --- |
+| Parts | One comparator | Four amplifiers |
+| Once warm | Swings around the target | Stays on it |
+| Setting it up | Two limits | Three gains to tune |
+
+The final gains are 1.5 for the error, 0.5 for its sum over time and 2 for its rate of change. At the lowest setting we tested, the PID settles in 9.45 seconds of simulated time and overshoots by 38% of the set voltage, which is about 2 °C.
+
+For an oven, a small swing is hardly noticeable, so the simple controller may be the better choice. The PID is worth its extra parts when the temperature has to be exact.
+
+## Also in the report
+
+- A seven-segment display for the level of the controller, driven by switches.
+- A light meter that sends its reading as a current and turns it back into a voltage at the other end.
+
+## Limits
+
+- **The comparison is a simulation.** It uses the oven model that comes with Proteus, with some values changed to fit it. A real oven is much slower than nine seconds.
+- **The overshoot is large.** The gains were chosen for speed.
+- **Software versions are missing.** The plan has each controller in hardware and in software, but the report only describes the hardware.

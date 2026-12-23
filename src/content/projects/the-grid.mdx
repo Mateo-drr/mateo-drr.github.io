@@ -1,0 +1,47 @@
+---
+title: The Grid
+summary: A small world where creatures with genes look for food, meet and have children, meant to evolve on its own.
+status: In progress
+started: 2026-01-29
+links:
+  - { label: Code, url: 'https://github.com/Mateo-drr/TheGrid' }
+---
+
+## The short version
+
+The Grid is an endless 2D map of land and water. Its inhabitants are called programs, after the film Tron. Each one has genes, sees only its surroundings, gets hungry, and can have children with the others.
+
+The world, the genes and the children work. Evolution doesn't happen yet, because most genes have no effect and hunger is broken in the current version.
+
+## The world
+
+The map is never stored. Whether a cell is land or water is worked out from its coordinates with Perlin noise, a kind of smooth randomness, so the map has no edges and always looks the same. You can drag it and zoom in with the mouse.
+
+Food appears at random, on about one frame in ten. Now and then a new program with random genes appears in the middle.
+
+## A program's life
+
+Every program carries an identity disk with six genes: suit colour, agility, aggressiveness, stamina, charisma and strength.
+
+On each turn a program:
+
+1. sees the land, food and other programs up to ten cells away
+2. moves one step in about one turn out of ten: towards food, else perhaps towards a program with its own suit colour, else at random
+3. gets a little hungrier, and disappears when it has nothing left
+
+When a program walks into another one, they have a child. It takes each gene from one parent or the other, with a 5% chance that a gene mutates:
+
+```python
+for key in self.genes.keys():
+    if random.random() < 0.5:
+        offspring[key] = self.genes[key]
+    else:
+        offspring[key] = other_program.genes[key]
+```
+
+## Limits
+
+- **Programs don't see food at the moment.** Food used to be a word on the map and is now an object, but the check still looks for the word. They only eat what they step on by accident.
+- **One meal lasts forever.** A program that has eaten is never marked as hungry again, so it can't starve. Children come back after they starve.
+- **Only the suit colour matters.** The other five genes are passed on but change nothing, so nothing is selected for yet.
+- **Nothing is learned.** When to move is a coin toss. The plan is to have programs learn it.

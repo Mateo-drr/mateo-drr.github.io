@@ -1,0 +1,37 @@
+---
+// One or more pictures side by side, with the caption as the slot. The files live in src/assets/projects.
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+  images: { src: ImageMetadata; alt: string }[];
+  /** Keeps the edges of pixel art sharp and the picture small. */
+  pixels?: boolean;
+}
+const { images, pixels = false } = Astro.props;
+---
+
+<figure class:list={['photos', { pixels }]} style={`--count: ${images.length}`}>
+  <div>
+    {images.map(({ src, alt }) =>
+      pixels ? (
+        <Image src={src} alt={alt} format="png" />
+      ) : (
+        <Image src={src} alt={alt} widths={[400, 700, 1000]} sizes={`(min-width: 56rem) ${Math.round(44 / images.length)}rem, 90vw`} />
+      ),
+    )}
+  </div>
+  <figcaption class="muted"><slot /></figcaption>
+</figure>
+
+<style>
+  .photos { display: grid; gap: 0.75rem; }
+  div { display: grid; gap: 0.75rem; }
+  img { width: 100%; height: auto; display: block; }
+  figcaption { font-size: 0.92rem; max-width: 31rem; }
+  .pixels div { max-width: 20rem; }
+  .pixels img { image-rendering: pixelated; }
+  @media (min-width: 40rem) {
+    div { grid-template-columns: repeat(var(--count), minmax(0, 1fr)); }
+  }
+</style>

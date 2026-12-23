@@ -1,0 +1,49 @@
+---
+title: Greenhouse controller
+summary: An ESP32 that reads the climate of a model greenhouse and runs its window, heating and watering, as a set of FreeRTOS tasks.
+status: Bachelor’s coursework, January 2021, with Gonçalo Lopes
+report: Report in Portuguese
+links:
+  - { label: Code, url: 'https://github.com/Mateo-drr/FreeRTOSGrenhouse' }
+---
+
+## The short version
+
+The controller measures temperature, humidity and light every four seconds, shows them on a small screen and reacts to them. A phone can read the values over Bluetooth or take over by hand. The matching app is the [greenhouse app](/projects/greenhouse-app/).
+
+It is a model: a servo stands in for the window, and LEDs for the heating and the watering.
+
+## Tasks
+
+The point of the project was real-time scheduling, so each job is its own FreeRTOS task.
+
+| Task | Priority | What it does |
+| --- | --- | --- |
+| Sensors | 5 | Reads both sensors over I2C every 4 seconds |
+| Conversion | 4 or 6 | Turns raw values into °C and % humidity |
+| Screen | 1 | Draws the values and decides if something must change |
+| Bluetooth | 7 | Sleeps until the phone writes something |
+| Actuators, servo | 7 and 4 | Created when needed, then delete themselves |
+
+Two queues carry the data, one with raw readings and one with converted ones. After each reading, the sensor task raises the conversion task above itself so the queue empties, and the conversion task then lowers itself again. A semaphore wakes the Bluetooth task.
+
+The servo moves one step every 15 milliseconds. Because it is a task of its own, a new measurement can interrupt it halfway. The report has a diagram of who runs when, over 16 steps.
+
+## Rules
+
+| When | Then |
+| --- | --- |
+| Above 29 °C | Heating off, window opens |
+| 25 to 28 °C | Heating off, window closes |
+| Below 20 °C | Heating on |
+| Humidity below 50% and light below 400 | Watering on |
+| Humidity above 75% or light above 400 | Watering off |
+
+The gaps between the rules keep things from switching on and off all the time. Watering waits for low light, like at dawn. From the phone, `t`, `h` and `l` ask for a value, `m` switches to manual, and commands such as `ron` and `roff` then work the watering.
+
+## Limits
+
+- **Fixed limits.** The app can send limits for a type of plant, but this code ignores them. They are also longer than the five characters it makes room for, so they overwrite memory next to it.
+- **Light isn't in lux.** The screen says lux, but the number is the average of the sensor's two raw channels.
+- **One core does all the work.** In the report the screen has a core of its own, so that its clock is never late. In the published code everything runs on the same core.
+- **Drawing blocks everything.** The screen is updated inside a critical section, which holds up the other tasks while it lasts.

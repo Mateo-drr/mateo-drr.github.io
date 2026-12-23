@@ -1,0 +1,80 @@
+---
+title: Image compression
+summary: A neural network that shrinks photos to a few bytes per block and rebuilds them. In my thesis it beat JPEG on SSIM, a measure of visual similarity.
+status: Began as a bachelor’s thesis with Gonçalo Lopes, Instituto Politécnico de Leiria
+started: 2020-10-11
+report: Thesis in Portuguese
+links:
+  - { label: Code, url: 'https://github.com/Mateo-drr/CompressiveCAE' }
+---
+
+## The short version
+
+This was my first machine learning project. One half of the network turns a picture into a small block of numbers, and the other half draws the picture again from those numbers. Only the numbers have to be stored.
+
+The thesis, written with Gonçalo Lopes, was about compressing 360° video from security cameras, and this network was its core. I kept working on it for a year afterwards, and the code is that later version, with the original next to it. In the thesis its pictures scored higher than JPEG on SSIM, which compares structure, but not on PSNR, which compares single pixels.
+
+## How it works
+
+1. **Shrink.** The picture is folded three times, so that every 8 × 8 block of pixels becomes one point with many channels. Folding (`PixelUnshuffle`) moves pixels around without dropping any.
+2. **Describe.** Three dense blocks work out what matters. They come from [ESRGAN](https://arxiv.org/abs/1809.00219), a network that enlarges pictures.
+3. **Squeeze.** The result is cut down to 4, 8 or 32 numbers for each block, and each number is rounded to two decimals so that it fits in one byte.
+4. **Pack.** bzip2 removes what repetition is left. This is the file.
+5. **Rebuild.** The same steps run backwards.
+
+Rounding is a problem for training, because its slope is zero almost everywhere and nothing can be learned through it. The usual trick is to round on the way forward and pretend on the way back that nothing happened:
+
+```python
+class STEFunction(torch.autograd.Function):
+
+    @staticmethod
+    def forward(ctx, input):
+        lquant = torch.quantize_per_tensor(input, 0.01, 0, dtype=torch.qint8)
+        unqlat = torch.dequantize(lquant)
+        return unqlat
+
+    @staticmethod
+    def backward(ctx, grad_output):
+        return grad_output
+```
+
+## What the thesis found
+
+An earlier project could already cut moving objects out of a video and keep the background still. The idea was to compress those objects with a network trained for their kind, such as cars.
+
+We built and compared two networks. The one on this page follows [Theis et al.](https://arxiv.org/abs/1703.00395) with larger blocks. The other keeps a dictionary of 256 patterns and stores only their numbers.
+
+- **Against JPEG.** The network on this page wins on SSIM. The one with the dictionary comes close on PSNR. Neither beats JPEG on both.
+- **Size of the file.** This network is the better of the two for small files, and the dictionary for larger ones.
+- **Size of the picture.** The same photos compress better when they are larger.
+- **Kind of object.** A network trained on cars is no better at cars than at other photos. That made the planned step of recognizing the object first unnecessary.
+
+## From the thesis to this version
+
+| | Thesis | Later version |
+| --- | --- | --- |
+| Shrinking | Convolutions that skip pixels | Folding |
+| Shortcuts past the main network | None | One in each half, or two |
+| Stored numbers | 8 or 16 bits | 8 bits |
+
+The shortcuts carry a rough copy of the picture straight to the stored numbers and from there to the output, so the large blocks only have to add detail.
+
+## Results
+
+The number of stored values sets the size of the file. An uncompressed photo takes 24 bits per pixel.
+
+| Numbers per block | Bits per pixel, before bzip2 | Trained for |
+| --- | --- | --- |
+| 4 | 0.5 | 115 epochs |
+| 8 | 1 | 135 epochs |
+| 32 | 4 | 185 epochs |
+
+I tested it on two sets of photos it had never seen, Kodak and the professional set of the CLIC 2021 competition. Adding the second shortcut lowered the loss, but the pictures looked about the same. The scores are in a spreadsheet linked from the README, next to the thesis report and the trained weights.
+
+## Limits
+
+- **Both sides need the network.** It has 37 million parameters, about 147 MB, and nobody can open a file without it.
+- **The measure suits it.** The thesis version was trained on MS-SSIM, a relative of SSIM, so doing well on SSIM is partly expected. JPEG wasn't designed for it.
+- **It learned from cars.** The training pictures are cropped photos from the Stanford Cars dataset. Limited hardware also kept training short.
+- **The code only tests the later version.** Its training script isn't in the repository.
+- **Some files may not open.** Padding is recognized by the value of one byte at the end of the file, and a picture without padding can have that value by chance.

@@ -9,21 +9,32 @@ import { defineSite } from './src/lib/site-schema';
 export default defineSite({
   // ---------- who ----------
   name: 'Mateo Rodríguez',
-  // The sentence next to the name on the home page, also given to search engines.
+  // The line under the name on the home page.
   job: {
     title: 'AI research / engineering',
     company: 'Emotiva',
     url: 'https://www.emotiva.ai/en/',
+    // These two are not shown on the page. Only search engines read them.
     place: 'Milan, Italy',
     focus: 'computer vision',
   },
+  // Listed under the job on the home page. `now` is the school's current name, if it has changed.
+  education: [
+    { degree: 'Master’s in Artificial Intelligence Systems', school: 'University of Trento', url: 'https://www.unitn.it/en' },
+    {
+      degree: 'Bachelor’s in Computer and Electronics Engineering',
+      school: 'Instituto Politécnico de Leiria',
+      now: 'Universidade de Leiria e Oeste',
+      url: 'https://www.ulo.pt/en/',
+    },
+  ],
   // Shown by search engines and link previews.
   description:
     'Mateo Rodríguez. AI research / engineering at Emotiva in Milan, Italy, working on computer vision. Projects, papers and contact.',
   url: 'https://mateo-drr.github.io',
   language: 'en',
 
-  // ---------- links (home page and footer) ----------
+  // ---------- links (footer) ----------
   links: {
     linkedin: 'https://www.linkedin.com/in/mateodrr',
     github: 'https://github.com/Mateo-drr',

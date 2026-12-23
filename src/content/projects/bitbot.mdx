@@ -1,0 +1,68 @@
+---
+title: Bitbot
+summary: A voice assistant that looks up live cryptocurrency data and remembers what you were talking about.
+status: Master’s coursework, February 2024
+report: Report
+---
+
+## The short version
+
+Bitbot answers questions like “what is the price change of Bitcoin in 24 hours?” with live numbers from [CoinMarketCap](https://coinmarketcap.com). It works in a terminal and through Alexa.
+
+I built it with [Rasa](https://rasa.com/docs/rasa/), which works out what a sentence is asking for and leaves the rest to rules and code. The answers are fixed sentences with the numbers filled in, so it can't make up a price.
+
+Eight people tried the final version and gave it 7.1 out of 10 on average.
+
+## What you can ask
+
+- The price of a coin, or a short description of it.
+- How much the price changed in the last hour, day, week or month.
+- How much the trading volume changed in a day.
+- Where a coin can be bought.
+- The top coins, by market cap, price, volume and other measures.
+- What the words mean, such as “ticker” or “volume change”.
+
+## Keeping up with a conversation
+
+People leave things out and change their minds, so most of the work went into this.
+
+- **Leaving things out.** After you mention a coin once, “now tell me the price” is enough. If something is missing, Bitbot asks for it.
+- **The same period again.** It remembers the last time window you used and offers it for the next question.
+- **Suggestions.** It counts which coins you ask about. After you ask about one, it can offer the same for the coin you ask about most.
+- **Interruptions.** It can answer something else and then come back:
+
+```text
+You     price change of ADA
+Bitbot  Ehm.. just share the window of time you want info on.
+You     price of BTC
+Bitbot  Current price of BTC is 43053.88 USD.
+        Well, now let's get back to your previous request.
+        You wanted to know the price change of ADA...
+```
+
+## Training
+
+I wrote example sentences by hand and used ChatGPT to make variations, which I then checked and corrected. That gave 1,166 sentences for 45 kinds of request, along with 25 example conversations and 75 rules.
+
+Rasa's default setup splits sentences at the spaces. Using spaCy instead was better at every amount of training data, by 5.6% with all of it.
+
+These are the F1 scores from a five-fold test, where 1 is perfect:
+
+| | Sentences it trained on | New sentences |
+| --- | ---: | ---: |
+| What is being asked | 0.999 | 0.753 |
+| Which coin, period or number | 0.997 | 0.881 |
+
+The gap means it needs more examples. Some of the mistakes do no harm, because several kinds of request lead to the same action.
+
+## Trying it on people
+
+Four people tried a first version and scored it on eight points, such as how well it understood them and how it handled mistakes. The average was 5.8. They got stuck, or didn't know what they could ask.
+
+I added the sentences it had misunderstood to the training data, and taught it to explain what it can't do. The same four and four new people then gave it 7.1.
+
+## Limits
+
+- **Names of small coins.** Alexa often mishears them, and Rasa sometimes misses them too.
+- **Typed, not spoken.** The final test went through Alexa, but people typed, so that their accents wouldn't count.
+- **A small test.** Half of the eight people had already helped to improve it, and few of them knew much about trading.

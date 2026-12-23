@@ -1,0 +1,25 @@
+---
+title: Electric car fleet
+summary: A C program that keeps track of a fleet of electric cars, with their trips, their batteries and what charging costs.
+status: Bachelor’s coursework, June 2019, with Juan Diego Sánchez
+report: Report in Portuguese
+---
+
+## The short version
+
+This is the oldest project here, from the programming course of the first year. It runs from a numbered menu in a terminal, in Portuguese, and handles up to 100 cars.
+
+## What it does
+
+- **Trips.** You enter the distance, and it lists the cars with enough charge for it. A full battery lasts 300 km.
+- **Returns.** The distance driven is taken off the battery. A car that comes back with less than 25% goes straight to charging.
+- **Charging.** It shows the price before you choose, at €0.20 per kWh for normal charging and €0.35 for fast.
+- **Numbers.** Each car's share of the charging costs, the shortest trip, the cars nobody has used, and whether a trip took more energy than planned.
+
+Everything can be saved to a file and loaded the next time.
+
+## Limits
+
+- **It only works in 2019.** Dates from any other year are refused, while the 39th of a month is accepted.
+- **Saving spoils the totals.** Each save adds the whole fleet to the numbers above the menu again, twice.
+- **The readable copy of the trips is broken.** The time and the name are written as if they were numbers. The copy that the program loads is fine.

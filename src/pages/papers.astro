@@ -1,8 +1,11 @@
 ---
 import site from '../../site.config';
-import { me, sections } from '../data/papers';
+import { me, sections, type Paper } from '../data/papers';
+import { reportLinks } from '../lib/content';
 import Title from '../components/Title.astro';
 import Base from '../layouts/Base.astro';
+
+const linksOf = (paper: Paper) => [...reportLinks(paper.reports), ...(paper.link ? [paper.link] : [])];
 ---
 
 <Base title="Papers" description={`Papers, talks and theses by ${site.name}, on robot-assisted lung ultrasound and computer vision.`}>
@@ -27,11 +30,17 @@ import Base from '../layouts/Base.astro';
                 ))}
               </p>
               <p>
-                <cite>{paper.venue}</cite>{paper.details && `, ${paper.details}`}, {paper.year}.
+                <cite>{paper.venue}</cite>{paper.details && `, ${paper.details}`}{paper.year && `, ${paper.year}`}.
                 {paper.kind && `${paper.kind}.`}
                 {paper.doi && <a href={`https://doi.org/${paper.doi}`}>doi.org/{paper.doi}</a>}
-                {paper.link && <a href={paper.link.url} aria-label={`${paper.link.label}, ${paper.title}`}>{paper.link.label}</a>}
               </p>
+              {linksOf(paper).length > 0 && (
+                <p class="links">
+                  {linksOf(paper).map((link) => (
+                    <a href={link.url} aria-label={`${link.label}, ${paper.title}`}>{link.label}</a>
+                  ))}
+                </p>
+              )}
             </li>
           ))}
         </ul>

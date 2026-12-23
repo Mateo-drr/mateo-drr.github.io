@@ -1,0 +1,42 @@
+---
+title: Greenhouse app
+summary: An Android app that follows a small greenhouse over Bluetooth, draws its climate live and controls it by hand.
+status: Bachelor’s coursework, with Gonçalo Lopes
+started: 2020-11-07
+links:
+  - { label: Code, url: 'https://github.com/Mateo-drr/PDM/tree/SCE' }
+  - { label: First version, url: 'https://github.com/Mateo-drr/PDM' }
+---
+
+## The short version
+
+The app connects to a microcontroller over Bluetooth Low Energy and shows its temperature, humidity and light as live graphs. It was written in Java for a course on mobile development, then extended to work with our [greenhouse controller](/projects/greenhouse-controller/).
+
+This page is about the later version, on the branch `SCE`.
+
+## Talking to the greenhouse
+
+The app scans for a device with the right name and connects. Everything then goes through a single Bluetooth value: write a letter, wait, read the answer.
+
+```java
+ble.Write("h");   // ask for humidity
+// 5 seconds later
+ble.Read();
+```
+
+The live view goes round humidity, temperature and light in steps of five seconds, so each graph gets a new point every 30 seconds. The Bluetooth code follows Martijn van Welie's articles, [Making Android BLE work](https://medium.com/@martijn.van.welie/making-android-ble-work-part-1-a736dcd53b02).
+
+## What else it does
+
+- **Manual control** of the window, heating, watering and a light.
+- **Plant presets.** Limits for temperature, humidity and light for nine crops, from carrots to tomatoes, and one you fill in yourself.
+- **History.** A bar chart with the highest and lowest temperature and humidity of the last five days it was used.
+- **Accounts.** Login, profile photo and history are kept in Firebase.
+
+The first version had the login, the profile and the graphs. Its light graph used the phone's own sensor.
+
+## Limits
+
+- **Presets go nowhere.** The app sends the limits, but the controller's code doesn't read them.
+- **Mistakes in the history.** When a day moves down the list, one step swaps the highest and lowest temperature. After a month ends, it can also stop adding new days for weeks.
+- **The app can be wrong about the state.** It remembers what it last switched, and never asks. If the connection drops, the controller goes back to automatic and the app doesn't notice.

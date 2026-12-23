@@ -1,0 +1,34 @@
+---
+title: Filtered PCA and ICA
+summary: Splits a stereo song into bass, mid and high parts with filters and classical statistics instead of a neural network.
+status: Master’s coursework from 2023, with Zhengji Li
+report: Slides
+links:
+  - { label: Code, url: 'https://github.com/Mateo-drr/FilteredP-ICA' }
+---
+
+## The short version
+
+Independent component analysis (ICA) can pull mixed sounds apart, but it needs at least as many recordings as there are sources. A stereo song has two recordings and many instruments. Zhengji Li and I tried to get around that by adding filtered copies of the song as extra recordings.
+
+It gives twelve tracks that differ mostly in how high or low they sound. That is closer to splitting a song by pitch than to separating its instruments. The repository has no score for the result, so how well it works is a matter of listening. Our slides say that the parts were not perfectly separated, and that it depended a lot on the song.
+
+## How it works
+
+1. **PCA** turns the left and right channels into two that are no longer correlated.
+2. **Peaks.** The five strongest frequencies below 10 kHz are picked, at least 200 Hz apart.
+3. **Filters.** Those peaks decide where to cut each of the two into bass, mid and high.
+4. **ICA.** For each band, the two filtered channels and the two original ones go in as four recordings, and four components come out.
+5. **Sorting.** ICA returns its components in no fixed order, so they are sorted by how widely their sound is spread over the frequencies.
+
+A song can also be cut into parts that are processed one by one. Parts whose main frequencies are far from the rest are treated as mistakes and replaced with a very quiet copy of the song.
+
+The method began as a Google Colab notebook. Since 2026 there is also `separate.py`, which runs the same steps on any computer.
+
+## Limits
+
+- **The extra recordings aren't new information.** A filtered copy comes from the same two channels, so ICA has little more to work with than before.
+- **One recorded run.** The notebook shows a single song of about five minutes, processed in one piece. The step that replaces bad parts only works with several pieces, so that run never used it.
+- **Stereo only.** A mono file stops the script with an error.
+- **Slow.** A song can take up to 12 minutes.
+- **No comparison.** We also tried a small neural network and a classical method called NMF, but neither gave a useful result. It was never scored against the tools normally used for this today.

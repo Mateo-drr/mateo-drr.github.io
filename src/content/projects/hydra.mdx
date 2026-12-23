@@ -1,0 +1,49 @@
+---
+title: Hydra
+summary: A convolution that bends its input differently at every position in the image, before the filter is applied.
+status: Experiment
+started: 2026-06-14
+links:
+  - { label: Code, url: 'https://github.com/Mateo-drr/Hydra' }
+---
+
+## The short version
+
+In a normal convolutional network, one filter slides over the image and the activation function comes after it. Hydra puts an activation inside the convolution and gives every position in the image its own version of it.
+
+The layer works and adds almost no parameters. I haven't published any scores for it, so whether it helps is still open.
+
+## How it works
+
+Hydra builds on Snake, an activation function from [Ziyin and others](https://arxiv.org/abs/2006.08195) that adds a wave to its input: `x + sin²(ax) / a`. The number `a` sets how fast the wave repeats, and it is learned.
+
+1. The image is cut into the overlapping patches that the filter would see.
+2. Each patch goes through Snake with its own `a` for that position and channel.
+3. The same filter as always is then applied to every patch.
+
+```python
+x = self.hydra(x)  # one learned wave per position and channel
+out = torch.einsum("bscpq, ocpq -> bso", x, self.weight)
+```
+
+The filter is still shared across the image, but what it sees now depends on where it is.
+
+To reach the patches, I rewrote PyTorch's convolution by hand. Without the extra activation it gives the same output as the original, to within 0.000002 in the nine setups I compared.
+
+## The test network
+
+The layer goes into VGG-11, an image classifier, set up for the 100 classes of CIFAR-100. The network code is adapted from [weiaicunzai's pytorch-cifar100](https://github.com/weiaicunzai/pytorch-cifar100).
+
+| Network | Parameters |
+| --- | ---: |
+| VGG-11 with normal convolutions | 28,518,244 |
+| VGG-11 with Hydra | 28,581,412 |
+
+That is 0.2% more.
+
+## Limits
+
+- **No results yet.** The repository has the training script but no recorded runs.
+- **The comparison isn't clean.** The Hydra network also uses Snake after each convolution where the normal one uses ReLU, so two things change at once.
+- **The image size is fixed.** Each position has its own numbers, so a trained network only accepts images of the size it was built for.
+- **No validation set.** The test images are scored after every epoch, so picking the best epoch would use them.

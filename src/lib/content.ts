@@ -1,3 +1,4 @@
+import { statSync } from 'node:fs';
 import { getCollection } from 'astro:content';
 import site from '../../site.config';
 import { groups, type Project } from '../data/projects';
@@ -13,6 +14,16 @@ export const getNotes = async () =>
 export const getPages = async () =>
   (await getCollection('pages', visible)).sort((a, b) => a.data.order - b.data.order);
 
+/** Links to public/reports/<name>.pdf that say how large the file is. Stops the build if one is missing. */
+export function reportLinks(reports: Record<string, string> = {}): { label: string; url: string }[] {
+  return Object.entries(reports).map(([name, label]) => {
+    const file = `public/reports/${name}.pdf`;
+    const size = statSync(file, { throwIfNoEntry: false })?.size;
+    if (!size) throw new Error(`\n\nThere is a link to ${file}, but no such file.\n`);
+    return { label: `${label} (PDF, ${(size / 1e6).toFixed(1)} MB)`, url: `/reports/${name}.pdf` };
+  });
+}
+
 export interface Work {
   id: string | undefined;
   title: string;
@@ -22,7 +33,7 @@ export interface Work {
 }
 
 /** The groups in src/data/projects.ts, with write-ups filled in from src/content/projects. */
-export async function getWork(): Promise<{ title: string; note?: string; compact?: boolean; projects: Work[] }[]> {
+export async function getWork(): Promise<{ title: string; projects: Work[]; coursework: Work[] }[]> {
   const pages = await getProjects();
   const fill = (project: Project): Work => {
     if (!('page' in project)) {
@@ -36,11 +47,13 @@ export async function getWork(): Promise<{ title: string; note?: string; compact
     }
     return { id: page.id, title: page.data.title, line: page.data.summary, page: `/projects/${page.id}/`, links: [] };
   };
-  return groups.map((group) => ({ ...group, projects: group.projects.map(fill) }));
+  return groups.map(({ title, projects = [], coursework = [] }) => ({
+    title, projects: projects.map(fill), coursework: coursework.map(fill),
+  }));
 }
 
 export async function getFeatured(): Promise<Work[]> {
-  const all = (await getWork()).flatMap((group) => group.projects);
+  const all = (await getWork()).flatMap((group) => [...group.projects, ...group.coursework]);
   return site.featured.map((id) => {
     const project = all.find((p) => p.id === id);
     if (project) return project;

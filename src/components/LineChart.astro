@@ -24,6 +24,7 @@ const count = series[0]!.values.length;
 const toX = (n: number) => +(((n - 1) / (count - 1)) * width).toFixed(1);
 const toY = (value: number) => +((1 - (value - range[0]) / (range[1] - range[0])) * height).toFixed(1);
 const show = (value: number, digits = percent ? 1 : 2) => (percent ? `${(value * 100).toFixed(digits)}%` : value.toFixed(digits));
+const tickDigits = !percent && ticks.some((t) => t % 1) ? 2 : 0;
 const line = (values: number[]) => values.map((v, i) => `${i ? 'L' : 'M'}${toX(i + 1)} ${toY(v)}`).join('');
 const label = `Line chart of ${series.map((s) => s.name.toLowerCase()).join(' and ')} by ${step.toLowerCase()}`;
 const every = Math.ceil(count / 27);
@@ -38,7 +39,7 @@ const rows = Array.from({ length: count }, (_, i) => i + 1).filter((n) => n === 
   </p>
   <svg viewBox={`-74 -20 ${width + 88} ${height + 58}`} role="img" aria-label={label}>
     {ticks.map((t) => (
-      <g><line class={t === range[0] ? 'axis' : 'rule'} x2={width} y1={toY(t)} y2={toY(t)} /><text x="-10" y={toY(t) + 5} text-anchor="end">{show(t, 0)}</text></g>
+      <g><line class={t === range[0] ? 'axis' : 'rule'} x2={width} y1={toY(t)} y2={toY(t)} /><text x="-10" y={toY(t) + 5} text-anchor="end">{show(t, tickDigits)}</text></g>
     ))}
     {xTicks.map((n) => <text x={toX(n)} y={height + 28} text-anchor={n === count ? 'end' : 'middle'}>{n}</text>)}
     {marks.length > 0 && <path class="marks" d={marks.map((n) => `M${toX(n)} ${height}v-12`).join('')} />}

@@ -10,9 +10,12 @@ const projects = defineCollection({
   schema: z.strictObject({
     title: z.string(),
     summary: z.string(), // one or two sentences, used on the Projects page and in link previews
-    status: z.string(), // e.g. "Released", "In progress"
-    started: z.coerce.date(),
+    status: z.string(), // e.g. "Released", "In progress", "Bachelor’s coursework, with Ana Silva"
+    started: z.coerce.date().optional(), // leave out if the date isn't known
     links: z.array(z.strictObject({ label: z.string(), url: z.url() })).default([]),
+    // Link text for the PDF in public/reports with the same file name as this page, e.g. "Report in Portuguese".
+    // For other or several PDFs, one line for each, e.g. "box-sorter: Report" for box-sorter.pdf.
+    report: z.union([z.string(), z.record(z.string(), z.string())]).optional(),
     linksNote: z.string().optional(),
     draft: z.boolean().default(false),
   }),

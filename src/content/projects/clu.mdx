@@ -1,0 +1,56 @@
+---
+title: CLU
+summary: A chatbot trained on my own WhatsApp chats to write the way I do. It didn’t get there.
+status: Master’s coursework, 2023
+report: Report
+links:
+  - { label: Code, url: 'https://github.com/Mateo-drr/CLU' }
+---
+
+## The short version
+
+CLU stands for Codified Likeness Unit. It is a small language model that could already chat in Spanish. I trained it further on my WhatsApp messages so that it would answer like me.
+
+Most of its answers don't make sense. Four people rated ten replies for likeness, and the better of the two models got 3.25 out of 10.
+
+## How it works
+
+The base is [DialoGPT](https://arxiv.org/abs/1911.00536), a version of GPT-2 that Microsoft trained on Reddit conversations. My chats jump between Spanish and English, sometimes with Italian and Portuguese, and the English-only model answered with nonsense. So I started from two versions that others had already adapted to Spanish: a [small one](https://huggingface.co/emre/spanish-dialoGPT) and a [medium one](https://huggingface.co/ITG/DialoGPT-medium-spanish-chitchat).
+
+1. The exported chats are cleaned. Dates, names and file notices go, and messages sent in a row by the same person are joined.
+2. The chats are cut into windows of four messages that always end with one of mine. This gives 19,168 windows from 23 chats.
+3. About a third of the time, a window is shortened to its last two messages, to add variety.
+4. The model learns to continue each window, for 25 epochs on an RTX 2060.
+
+The chats themselves are private and are not in the repository.
+
+## Results
+
+| Model | Likeness, out of 10 |
+| --- | --- |
+| Small | 2 |
+| Medium | 3.25 |
+
+Two of the four people had their own chats in the training data. The medium model produced a few short answers that fit the conversation. The models also tend to get stuck repeating “!” and “?”.
+
+This is from the conversation with the best rating:
+
+> **Person:** Do you want to watch a movie?<br />
+> **CLU:** Yes<br />
+> **Person:** What about star wars?<br />
+> **CLU:** How about it<br />
+> **Person:** Shall we watch star wars?<br />
+> **CLU:** Buenas noches?<br />
+> **Person:** Is Buenas noches a movie?<br />
+> **CLU:** gracias.
+
+## Also in the repository
+
+Earlier tries with GPT-2, GPT-Neo and GODEL, a newer model that can also use outside information. None of them replaced DialoGPT.
+
+## Limits
+
+- **It mostly learned to predict empty space.** Windows are filled up to 500 tokens, but the average one has about 100. The published code counts the filling as text to learn, which probably explains part of the poor answers.
+- **The losses in the report can't be compared.** They are multiplied by the batch size, which was 6 for the small model and 2 for the medium one. Corrected for that, the two are close, so they are left out here.
+- **A very small survey.** Four people and ten replies only give a rough idea.
+- **It can't be run as it is.** The trained weights are not published, and the file paths are from my computer.

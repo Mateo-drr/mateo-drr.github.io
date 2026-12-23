@@ -1,0 +1,73 @@
+---
+title: Building telecom plan
+summary: The phone, TV and fibre cables of a building with ten flats and two shops, drawn in AutoCAD.
+status: Bachelor’s coursework, November 2019, with Juan Diego Sánchez
+---
+
+import Photos from '../../components/Photos.astro';
+import shops from '../../assets/projects/telecom-plan-shops.png';
+import flats from '../../assets/projects/telecom-plan-flats.png';
+import cables from '../../assets/projects/telecom-plan-cables.png';
+import house from '../../assets/projects/telecom-plan-house.png';
+import floor from '../../assets/projects/telecom-plan-floor.png';
+
+## The short version
+
+New buildings in Portugal need a plan for their phone, TV and fibre cables. We made one for a building with six floors. We drew the ducts and cables in AutoCAD, and calculated how much signal is lost on the way to the TV and fibre sockets.
+
+The pictures come straight from the CAD files, in the colours of this site.
+
+<Photos
+  images={[
+    { src: shops, alt: 'Floor plan of two shops with an office and a workshop. Lines run from a rack in the middle to groups of sockets along the walls.' },
+    { src: flats, alt: 'Floor plan of two flats around a staircase and a lift. In each flat, lines run from a small cabinet to sockets in the kitchen, the living room and the bedrooms.' },
+  ]}
+>
+  The ground floor with the shops, and one of the floors with two flats. The bright lines are the ducts from each cabinet to its sockets.
+</Photos>
+
+## How it is wired
+
+1. **One cabinet for the building.** It is on the ground floor, where the cables from the street and from the antennas on the roof come in. Two operators fit side by side for each kind of cable.
+2. **Separate cables for everyone.** Each flat and shop has its own copper, TV and fibre lines from there. Nothing is shared between neighbours.
+3. **A small cabinet in each flat.** It feeds six network sockets, five for TV and two for fibre. The living room gets two of each.
+
+One of the shops needs more, so it has a rack and 28 network sockets.
+
+<Photos
+  images={[
+    { src: cables, alt: 'Two diagrams of a building with six floors. In both, lines rise from a box on the ground floor and branch off to a small cabinet in every flat.' },
+  ]}
+>
+  The copper network and the fibre network, floor by floor.
+</Photos>
+
+## Does the signal arrive?
+
+Cables weaken high frequencies more than low ones, so some channels arrive weaker than others. The difference has to stay under a limit. We calculated it for all 54 TV sockets:
+
+| | Worst socket | Limit |
+| --- | ---: | ---: |
+| Antenna TV, 47 to 862 MHz | 8.8 dB | 12 dB |
+| Satellite, 950 to 2150 MHz | 5.0 dB | 15 dB |
+
+With fibre, distance hardly matters inside a building. Every socket loses about 2.44 dB, and 2.4 of that comes from the connectors and the splice.
+
+## The house
+
+The assignment before this one, in the autumn of 2019, was to draw a house of 19.8 by 14.7 metres in AutoCAD. The design came with the assignment. I drew the floor plan with its measurements, the roof, the four sides, two cross-sections and a view from above.
+
+<Photos
+  images={[
+    { src: house, alt: 'Line drawing of a house with one floor, seen from above at an angle. It has a hipped roof, two chimneys and a porch with columns.' },
+    { src: floor, alt: 'Floor plan of the same house with the measurements of every room.' },
+  ]}
+>
+  Two of the six sheets.
+</Photos>
+
+## Limits
+
+- **Only an exercise.** The client on the forms is our own school.
+- **Cable TV isn't checked.** That page of our last spreadsheet only shows errors. The numbers above are for the antennas and the fibre.
+- **The text is mostly standard.** The written part mostly repeats the national rules. The drawings and the calculations are our own work.

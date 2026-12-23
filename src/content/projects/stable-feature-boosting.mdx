@@ -1,0 +1,48 @@
+---
+title: Stable Feature Boosting
+summary: A replication of a paper on using unreliable clues without being misled by them, written before its code was public.
+status: Master’s coursework, 2024
+report: Report
+links:
+  - { label: Code, url: 'https://github.com/Mateo-drr/StableFeatureBoosting' }
+  - { label: Original paper, url: 'https://arxiv.org/abs/2307.09933' }
+---
+
+## The short version
+
+A model that learns to tell cows from camels may only learn grass from sand. The usual cure is to ignore such clues. The paper “Spuriosity Didn’t Kill the Classifier”, by Cian Eastwood and others, uses them when they help.
+
+Its code wasn't available when I did this, so I rebuilt the method from the text. My version reached 67.4% on the test data, where the paper reports 70.6%. The last step, adapting to new data, didn't work.
+
+## The test
+
+Handwritten digits are split into two groups, 0 to 4 and 5 to 9, and coloured red or green. In training, the colour matches the label 80% or 90% of the time. In the test it matches only 10% of the time, so a model that trusts colour fails. A quarter of the labels are also wrong on purpose, which means that the shape alone can't give more than 75%.
+
+The dataset code is the same as in [Colored MNIST](/projects/colored-mnist/).
+
+## Three ways to train
+
+- **ERM** is normal training.
+- **IRM**, from [Invariant Risk Minimization](https://arxiv.org/abs/1907.02893), punishes clues that don't work equally well in every training set.
+- **SFB**, the paper's method, learns a stable and an unstable predictor and combines them.
+
+The hardest part was the weight of the stability penalty, because results change a lot with it. I made it grow with the epoch number, so it didn't have to be tuned by hand.
+
+## Results
+
+Average accuracy over ten runs, at the epoch with the best balance between the three sets:
+
+| | Training set 1 | Training set 2 | Test |
+| --- | --- | --- | --- |
+| ERM | 88.2% | 93.4% | 21.9% |
+| IRM | 68.9% | 68.8% | 64.3% |
+| SFB | 73.6% | 74.6% | 63.4% |
+
+At the epoch with the best test accuracy, IRM gets 65.0% and SFB 67.4%, give or take 3.8 points.
+
+## Limits
+
+- **The test data chose the epoch.** Both ways of choosing look at the test accuracy, so all of these scores are optimistic.
+- **SFB is not clearly better than IRM.** It varies much more from run to run, and with the balanced choice it is slightly behind on the test.
+- **No adaptation.** With it, the paper reports 88.1%. The text didn't give enough detail for me to make it work.
+- **One more method fell short.** I also rebuilt ACTIR, which SFB borrows from, and didn't reach its published results.

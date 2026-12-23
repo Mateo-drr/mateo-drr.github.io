@@ -203,7 +203,7 @@ The root size is 106.25%, so 1rem is 17px at browser defaults. `textSize` change
 - **Name** (300, 1.55rem to 2.1rem, 1.12, spaced 0.14em): the person's name on the home page, in capitals. It is smaller than other page titles on purpose, because the scene leads there.
 - **Display** (300, 1.9rem to 3rem, 1.12, spaced 0.08em): the titles of the other pages, in capitals.
 - **Display as written** (300, 2.4rem to 3.6rem, 1.12): project names and note titles, in their own case. The larger size makes up for the lower case.
-- **Headline** (400, 1.5rem, 1.15): section headings. The footer's profile links are 1.35rem.
+- **Headline** (400, 1.5rem, 1.15): section headings.
 - **Title** (500, 1.2rem, 1.15): project titles, paper titles and small headings.
 - **Lead** (400, 1.2rem to 1.4rem, 1.45): the sentence on the home page and the summary of a project.
 - **Body** (400, 1rem, 1.6): running text, held to 34rem. Project lists are held to 36rem.
@@ -224,17 +224,17 @@ Weights of 600 and 700 are only for strong text, table row headings and key numb
 
 - **Container** (`.wrap`): content up to 72rem wide, plus the gutter. `width` changes it to 62rem or 84rem.
 - **Split** (`.split`): one column on small screens. From 56rem it is 4fr and 7fr with a 3rem gap, aligned on first baselines. A heading or section menu is on the left and the content on the right.
-- **Home page:** the name, then the sentence on the left and profile buttons on the right, then the floor, then the selected work in a split.
+- **Home page:** the name, then the job in lead size, then the degrees in muted body text, then the floor, then the selected work in a split. LinkedIn and GitHub are only in the footer.
 - **Other pages:** the title, then the strip, then the content. A project page has its summary and links beside the title. On About, the Notes list and the 404 page, the text sits in the right column (`.aside`).
 - **Floor:** the full window width. On the home page its height is 20.8% of that width, between 11rem and 30rem. The strip on other pages is 6.5rem high, or 5.6% of the width on windows wider than about 1860px, so the horizon stays above the fade.
 - **Sections:** on Projects and Papers a hairline divides them (`.ruled`), with 2.5rem to 3.75rem above it and 1.75rem to 2.25rem below. `gap` is the space above the footer.
 - **Sticky left column:** headings on Projects and the section menu on a project page stay in view from 56rem.
-- **Compact lists:** two columns from 56rem, for older and smaller projects.
+- **Projects page:** groups by what the project does, with links to them beside the title. The main projects of a group come first in a single column, then its coursework as a compact list in two columns from 56rem.
 - **Wide tables:** below 40rem they scroll in their own box or become stacked rows.
 
 ### Named Rules
 
-**The Quiet Home Rule.** The home page has the name, one sentence, profile buttons, the floor, four projects and two links onwards. It has no slogan and no charts.
+**The Quiet Home Rule.** The home page has the name, the job, the degrees, the floor, four projects and two links onwards. It has no slogan, no charts and no buttons.
 
 ## Elevation & Depth
 
@@ -292,7 +292,7 @@ Underlined, 1px thick, in ink, and 2px on hover. Menu and footer links use the t
 
 ### Buttons
 
-- **Outlined:** a 1px ink outline with ink text and no fill. It fills with ink on hover (0.2s). The home page uses it for LinkedIn and GitHub, which are equal and 0.75rem apart.
+- **Outlined:** a 1px ink outline with ink text and no fill. It fills with ink on hover (0.2s). Nothing uses it at the moment: LinkedIn and GitHub are plain footer links.
 - **Text button:** Appearance, Reset and Close look like plain text and gain an underline on hover.
 
 ### Choices
@@ -333,7 +333,7 @@ Every chart also gives its main values as text. Charts belong on project pages.
 - **Do** use `ink` for anything people read or press, and `glow` only for decoration.
 - **Do** link a project title only to a page on this site, and name external links after the description.
 - **Do** end opening motion within five seconds, keep it still afterwards, and show the finished state at once for reduced motion.
-- **Do** give all profile links the same button.
+- **Do** give all footer links the same size.
 - **Do** use `LineChart.astro` for new line charts, with the most important series first.
 - **Do** give every data colour a matching shape or written label.
 - **Do** start new pages with `Title.astro`, and set `asWritten` for names that have their own case.

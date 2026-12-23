@@ -518,7 +518,7 @@
       "name": "Outlined Button",
       "kind": "button",
       "refersTo": "button-outlined",
-      "description": "The profile links on the home page. LinkedIn and GitHub are equal.",
+      "description": "Not used at the moment. LinkedIn and GitHub are plain footer links.",
       "html": "<a class=\"ds-button\" href=\"#\">LinkedIn</a>",
       "css": ".ds-button { display: inline-block; font-family: var(--font-hanken, 'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif); line-height: 1.6; padding: 0.55rem 1.35rem; border: 1px solid var(--ink); border-radius: var(--radius, 0.5rem); color: var(--ink); text-decoration: none; transition: background 0.2s, color 0.2s; } .ds-button:hover, .ds-button:active { background: var(--ink); color: var(--on-ink); } .ds-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }"
     },
@@ -623,7 +623,7 @@
       },
       {
         "name": "The Quiet Home Rule",
-        "body": "The home page has the name, one sentence, profile buttons, the floor, four projects and two links onwards. It has no slogan and no charts.",
+        "body": "The home page has the name, the job, the degrees, the floor, four projects and two links onwards. It has no slogan, no charts and no buttons.",
         "section": "layout"
       },
       {
@@ -638,7 +638,7 @@
       "Do use `ink` for anything people read or press, and `glow` only for decoration.",
       "Do link a project title only to a page on this site, and name external links after the description.",
       "Do end opening motion within five seconds, keep it still afterwards, and show the finished state at once for reduced motion.",
-      "Do give all profile links the same button.",
+      "Do give all footer links the same size.",
       "Do use `LineChart.astro` for new line charts, with the most important series first.",
       "Do give every data colour a matching shape or written label.",
       "Do start new pages with `Title.astro`, and set `asWritten` for names that have their own case.",

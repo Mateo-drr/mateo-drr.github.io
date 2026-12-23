@@ -24,13 +24,15 @@ After that, every push to `main` updates the site. If a build fails, the version
 | The floor and the trail of light on the home page | `src/components/Floor.astro` |
 | Anything else about the design | `src/styles/global.css` and `src/components/` |
 
-**To add a project or a paper**, copy an entry in `src/data/projects.ts` or `src/data/papers.ts`.
+**To add a project**, copy `src/content/projects/_template.mdx`, then list its file name in `src/data/projects.ts` under the group it belongs to. **To add a paper**, copy an entry in `src/data/papers.ts`.
+
+**To add a report to a project**, name the PDF like the page (`public/reports/clu.pdf` for `clu.mdx`) and add a line such as `report: Report in Portuguese` at the top of the page. The link and the file size appear by themselves. For several PDFs, write `report:` and then one indented line for each, as in `plc-automation.mdx`. Check the PDF for student numbers, addresses and photos first, because anyone can open it.
 
 **To add a page or a note**, copy a file in its folder (each has a template), rename it and set `draft: false`. The file name becomes the address. Drafts and empty sections never appear online, including their menu links.
 
 **To add a palette**, copy a line in `palettes` in `site.config.ts`. It is one colour, the light. The build works out the rest for dark and light, and stops with an explanation if anything would be too faint.
 
-**To add a photo or PDF**, put it in `public/`. `public/cv.pdf` is served at `/cv.pdf`.
+**To add photos to a project page**, put them in `src/assets/projects/` and copy the `<Photos>` part of `home-monitoring.mdx`. **For any other file**, put it in `public/`. `public/cv.pdf` is served at `/cv.pdf`.
 
 ## Preview on your computer
 

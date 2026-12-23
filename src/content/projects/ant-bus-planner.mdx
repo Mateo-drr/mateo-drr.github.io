@@ -1,0 +1,49 @@
+---
+title: Ant bus planner
+summary: Redraws the bus lines of Trento, Italy, with ant colony optimization. It serves every stop, but on longer routes than the real lines.
+status: Master’s coursework
+started: 2023-05-09
+report: Report
+links:
+  - { label: Code, url: 'https://github.com/Mateo-drr/AntsBusPlanner' }
+---
+
+## The short version
+
+Ants find short paths by leaving a scent that others follow. Ant colony optimization copies that idea to solve route problems. Here it designs a new set of bus lines for Trento's 400 stops, where busy stops need several lines and quiet ones need only one.
+
+The best plan reaches every stop, but it doesn't beat the existing lines. It drives about 0.56 km from one stop to the next, and they drive 0.40 km.
+
+## How it works
+
+The planner draws one line at a time. Each ant usually goes to the most attractive next stop, and sometimes to another at random. Stops are attractive when they are close or worked well for earlier ants. A line scores by how many stops it finishes, meaning they need no more lines, for each kilometre it drives.
+
+When the lines stop fitting, the best ones are kept and the rest are drawn again from what is left, keeping one more line each round. A final line collects what is still missing. The saved plans have 21 lines, and the city's list has 23.
+
+I took the names of the stops from the website of the bus company. Google Maps put most of them in the wrong place, so I looked up all 400 by hand.
+
+The ant colony itself comes from the [inspyred](https://github.com/aarongarrett/inspyred) library, and the code grew out of its travelling salesman example.
+
+## Results
+
+The repository has five saved plans, named after their settings. The lengths are straight lines between stops, added up for this page. Together the stops need 1,213 visits.
+
+| Plan | Total | Between stops | Visits missing |
+| --- | --- | --- | --- |
+| 3 ants, 3 rounds | 660 km | 0.56 km | 15 |
+| 5 ants, 4 rounds | 726 km | 0.61 km | 10 |
+| 2 ants, 2 rounds | 819 km | 0.70 km | 14 |
+| 5 ants, 4 rounds, more random | 1,440 km | 1.22 km | 12 |
+| 5 ants, 4 rounds, incomplete | 517 km | 0.50 km | 153 |
+| Existing lines | 382 km | 0.40 km | |
+
+The total for the existing lines is too low, because 128 of their 1,115 stops have a name without a known position. The distance between stops is the fairer comparison.
+
+At first the score also rewarded busy stops. In the smallest runs the plans were much better without that. With more ants the difference was not clear, so the saved code leaves it out.
+
+## Limits
+
+- **The final line is not a real bus line.** In the best plan it has 140 stops and is 183 km long, more than a quarter of the whole plan.
+- **Very few ants.** With 3 ants and 3 rounds, each line is the best of nine tries, too few for the scent to matter much.
+- **No roads.** I wanted real driving distances, but Google limits how many you can ask for without paying. Trento lies in a valley, and a straight line can cross a river or a mountain.
+- **No passengers.** The plan doesn't know where people want to go, how long a trip takes or how often a bus comes.

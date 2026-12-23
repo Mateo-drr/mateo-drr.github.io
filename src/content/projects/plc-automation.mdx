@@ -1,0 +1,60 @@
+---
+title: Box sorter and moving bridge
+summary: Two programs for industrial controllers. One sorts boxes by size on a conveyor, the other raises and lowers a bridge.
+status: Bachelor’s coursework, May 2020, with Juan Diego Sánchez
+report:
+  box-sorter: Box sorter report in Portuguese
+  moving-bridge: Bridge report in Portuguese
+---
+
+import Photos from '../../components/Photos.astro';
+import arm from '../../assets/projects/box-sorter-arm.jpg';
+import rejected from '../../assets/projects/box-sorter-rejected.jpg';
+
+## The short version
+
+Programmable logic controllers (PLCs) are the computers that run machines in factories. We wrote a program for each of these two machines and tested it on a simulated one.
+
+Both programs began as a Grafcet, a chart that shows every step of the machine and what has to happen before the next one.
+
+<Photos
+  images={[
+    { src: arm, alt: 'A simulated conveyor belt seen from above, with three chutes on one side. An arm lies across the belt, and a box slides into the nearest chute.' },
+    { src: rejected, alt: 'The same belt with all arms folded away. One box has fallen off the end and another is about to follow.' },
+  ]}
+>
+  The box sorter in the simulator. An arm sends a box down its chute. After four large boxes in a row, the arms stay folded and any further ones run off the end.
+</Photos>
+
+## The box sorter
+
+1. **Measure.** Four sensors look at each box. One is enough for a small box, three make it medium and all four make it large.
+2. **Hold.** After 2.5 seconds a barrier comes up, so the next box can't follow too closely.
+3. **Sort.** One of three arms sends the box into its chute, where a sensor counts it.
+
+If four large boxes arrive in a row, the machine refuses large ones until another size comes. A lamp blinks until someone presses START.
+
+STOP pauses the belts, and the program carries on from the same step. Our first version had a bug here. The barrier's timer kept running, so the barrier could rise under a box. The emergency button resets everything, and the second belt is cleared before the machine starts again.
+
+It is a ladder program for a Siemens S7-1500, made in TIA Portal.
+
+## The bridge
+
+The bridge has two halves, a traffic light, a horn and one button. When the button is pressed:
+
+| Time | Light | What happens |
+| --- | --- | --- |
+| 0 s | Yellow | The horn starts beeping |
+| 5 s | Red | Nothing moves yet |
+| 15 s | Red | The left half rises |
+| 18 s | Red | The right half follows |
+
+The light stays red and the horn keeps beeping until the bridge is down again. After every 5,000 movements, the horn sounds for 20 seconds as a reminder to do maintenance.
+
+This one was made in PC WORX, the software for Phoenix Contact controllers.
+
+## Limits
+
+- **Only simulated.** The reports describe no test on a real machine.
+- **The bridge can't see the road.** It waits ten seconds on red and then rises. It has no sensor to tell if a car is still there.
+- **A stuck box stops the sorter.** The program waits for each box to reach its chute, without a time limit.

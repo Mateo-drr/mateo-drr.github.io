@@ -1,0 +1,61 @@
+---
+title: Vesuvius scrolls
+summary: A 3D network that looks for ink in X-ray scans of burnt papyrus, for the Vesuvius Challenge.
+status: Master’s coursework, with Nicola Debole
+started: 2023-11-06
+report:
+  vesuvius-scrolls-report: Report
+  vesuvius-scrolls: Slides
+links:
+  - { label: Code, url: 'https://github.com/debryu/VesuviusScrolls' }
+---
+
+## The short version
+
+Mount Vesuvius burnt hundreds of papyrus scrolls in Herculaneum, and most are too fragile to open. The [Vesuvius Challenge](https://scrollprize.org) scans them with X-rays and asks for software that finds the ink. We adapted RepMode, a network made for microscope images, to this task.
+
+On a labelled fragment, the outlines of letters show through a lot of noise. A person can recognize some of them, but the network does not read text by itself, and the repository has no result for an unopened scroll.
+
+## Making the data fit
+
+The labels come from four small fragments that broke off, with about 90 letters between them. That is still 60 GB of scans. Our graphics card had 12 GB of memory, so we could show the network only seven cubes of 64×64×64 voxels at a time. We estimated that one pass over everything would take a year.
+
+So we chose what to show it:
+
+1. **Edges.** An edge detector finds the borders of the letters, and samples are taken around them, shifted at random.
+2. **Buckets.** Samples are sorted by how much of them is ink, and every bucket is filled to the same limit.
+3. **Void.** 12,000 samples without any ink are added.
+
+That made 36,000 samples, and a pass took seven hours.
+
+## The network
+
+[RepMode](https://arxiv.org/abs/2212.10066) is a 3D U-Net with a twist. Each of its convolutions is a mix of five “experts”: three sizes of convolution and two kinds of averaging. They are merged into one kernel before use, so the mix costs little extra. We started from the authors' [code](https://github.com/Correr-Zhou/RepMode) and changed the activations, the loss and the end of the network, where depth has to disappear to leave a flat image of the ink.
+
+We tried several ways to do that. Averaging the layers seemed to miss patterns that differ from one to the next. Weighing them with a vector was slower and no better. Treating depth as the channels of a 2D convolution gave the best and most stable results. A version that is flat from the middle of the network on needed less computing and did about as well.
+
+I later added the mixture of experts to [torch-omni-tool](/projects/torch-omni-tool/).
+
+## Results
+
+The loss from our slides, the average of cross-entropy and Dice. Lower is better.
+
+| Version | Loss |
+| --- | ---: |
+| 2D decoder, data not normalized | 0.52 |
+| All the raw data | 0.451 |
+| Normalized, own dataset, augmentations | 0.377 |
+| Buckets | 0.264 |
+| Buckets and dropout | 0.254 |
+
+The biggest step came with the buckets, which also dropped the augmentations. In the version with a 2D decoder, all five experts were used about equally, from 16.5% to 27.2%.
+
+## Asking more than once
+
+The network can be sure and wrong. To see where, we kept dropout switched on while predicting, which makes every answer a little different, and averaged many of them. On the letter in our slides, one prediction is mostly noise. The average of 60 shows a faint trace of it, and 360 looks about the same.
+
+## Limits
+
+- **The published code doesn't run as it is.** The network now returns two results and the training script expects one. The mix of experts is also switched off, which leaves only the largest convolution.
+- **The scores are rough.** The slides don't say which samples they were measured on, and the versions differ in more than one way.
+- **Fragments are easier than scrolls.** Their ink shows in infrared photos, which is how the labels were made.

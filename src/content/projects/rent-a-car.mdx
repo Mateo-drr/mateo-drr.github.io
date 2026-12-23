@@ -1,0 +1,30 @@
+---
+title: Rent a car
+summary: A Java program for the desk of a car rental company, run from text menus in Portuguese.
+status: Bachelor’s coursework, with Juan Diego Sánchez
+started: 2019-12-05
+links:
+  - { label: Code, url: 'https://github.com/Mateo-drr/RENT' }
+---
+
+## The short version
+
+This is the oldest project on my GitHub, written with Juan Diego Sánchez. It keeps track of the vehicles, staff, drivers and bookings of a rental company, and everything happens through numbered menus in a terminal.
+
+## What it does
+
+- **Vehicles** belong to a type, which sets the price. Cars add the number of doors and the luggage space to what every vehicle has.
+- **People** are either staff or drivers and share a common class. Tax numbers, phone numbers and driving licences can't be entered twice.
+- **Bookings** can be made, changed, cancelled, started and finished. The return has to be at least a day after the pickup, and the licence has to be valid for another 30 days.
+- **Handovers** can only be done by staff registered as agents. They record the state of the vehicle, its fuel and its mileage.
+- **Statistics** cover cancelled bookings, vehicles out at the moment, income per year and bookings per month.
+
+The data is saved to a file when the program closes and can be loaded again at the start. The small class that reads what the user types is not ours.
+
+## Limits
+
+- **New bookings lose their pickup date.** The return date is stored in both places.
+- **A vehicle can be booked twice.** Nothing checks whether it is free on those dates.
+- **The price ignores the length of the rental.** One day costs the same as a month.
+- **The tank is always full.** The program never counts past rentals, so every pickup is recorded with 100% fuel.
+- **Number plates are only digits**, while real Portuguese ones have letters too.

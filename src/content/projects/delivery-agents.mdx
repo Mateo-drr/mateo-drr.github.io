@@ -1,0 +1,60 @@
+---
+title: Delivery agents
+summary: Two agents that plan their routes, avoid their rivals and work as a team in a parcel delivery game.
+status: Master’s coursework, with Nicola Debole
+started: 2023-03-22
+report: Report
+links:
+  - { label: Code, url: 'https://github.com/debryu/Autonomous-Software-Agents' }
+---
+
+## The short version
+
+Deliveroo.js is a game made for the Autonomous Software Agents course in Trento. Agents move on a grid, pick up parcels and bring them to delivery cells. Parcels lose value over time, other players want them too, and you only see what is close to you.
+
+Our two agents decide what to do from what they believe about the world, a design called belief–desire–intention. They use ant colony optimization to choose which parcels to collect. The repository keeps no scores, so there are no results to show here.
+
+## Choosing what to do
+
+Each agent switches between a few characters:
+
+| Character | When | What it does |
+| --- | --- | --- |
+| Social | At the start | Finds its teammate by shouting a code word |
+| Smith | Normally | Plans a round of parcels that ends at a delivery cell, or explores |
+| Deliverer | When its parcels are worth more than 10 points | Goes straight to a delivery cell |
+| Jones | When the map is only tunnels, with one delivery cell | One agent brings parcels to the middle, the other delivers them |
+
+## Planning with ants
+
+Parcels and delivery cells are the points of a graph. 100 simulated ants walk it for 20 rounds. They prefer points with a high reward nearby and paths that did well before. A path is worth its rewards minus what the parcels lose on the way:
+
+```js
+let fitness_score = score_mateo - time*(path.length-2);
+```
+
+The updates follow the [MAX–MIN Ant System](https://doi.org/10.1016/S0167-739X%2800%2900043-1) of Stützle and Hoos. A* then finds the way between two points.
+
+The first version simply walked to the closest parcel. The ants came later, from our course on bio-inspired algorithms, because collecting parcels is close to the travelling salesman problem. They need to see far, so they do badly on maps where the view is short.
+
+## Exploring
+
+Without a parcel in sight, the agent picks a random cell and walks there. If more than 30% of the map is tunnels, it only picks dead ends.
+
+## Messages
+
+Teammates shout the parcels they see, and the ones they have picked up. The messages are lightly encrypted. We shouted them to everyone on purpose, to give the rivals some noise to deal with.
+
+## Rivals
+
+A rival counts as a wall. The agent also guesses each rival's next cell, assuming that it keeps its direction, and blocks that too. If a rival is out of sight for a second, its cells are free again.
+
+By the git history, Nicola wrote most of the ant colony planner. I wrote most of the rival prediction, the parcel tracking, the messages and the map handling. The game's client and the PDDL library come from the course.
+
+## Limits
+
+- **The teammates share less than they should.** Each agent broadcasts the parcels it sees, but a typo (`lenght`) makes the other one ignore the message. Only the tunnel strategy is real teamwork.
+- **PDDL was replaced.** The course asked for this planning language, and we used it for exploring, through an online planner. The service sometimes failed or didn't connect, so the final agents use A* instead.
+- **The deliverer tries one delivery cell.** It was meant to try them all, but always takes the first.
+- **The ants are more than these maps need.** The maps were simple enough for a direct search to find the best route.
+- **It needs a pair.** A single agent waits for its teammate forever.

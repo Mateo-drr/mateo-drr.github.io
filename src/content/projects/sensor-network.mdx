@@ -1,0 +1,52 @@
+---
+title: Sensor network
+summary: Two Pycom boards that measure temperature, humidity and light indoors and outdoors, and report over Wi-Fi, LoRaWAN and Bluetooth.
+status: Bachelor’s coursework, October 2020, with Gonçalo Lopes
+report: Report in Portuguese
+links:
+  - { label: Code of one board, url: 'https://github.com/Mateo-drr/MQTT-LoRa-BLEcoms' }
+---
+
+## The short version
+
+Two LoPy4 boards, each with a Pysense sensor shield, share one dashboard. One of them is the master. It collects the readings of both and sends them out in two ways: by MQTT over Wi-Fi, and over LoRaWAN, which is slow but reaches kilometres on little power. A phone can also ask a board directly over Bluetooth.
+
+The report describes the whole project. The repository only has a script for a single board, without the Bluetooth part.
+
+## How a reading travels
+
+1. The second board publishes its three values over MQTT.
+2. The master listens to that topic and adds its own values.
+3. It packs all six into one LoRaWAN message in Cayenne's compact format.
+4. The Things Network receives it. From there IFTTT passes the values on to a dashboard on Adafruit IO, and Pipedream keeps a copy.
+
+| Channel | Value | Bytes |
+| --- | --- | --- |
+| 1 and 4 | Temperature, outdoors and indoors | 2 |
+| 2 and 5 | Humidity, outdoors and indoors | 1 |
+| 3 and 6 | Light, outdoors and indoors | 2 |
+
+## From the phone
+
+An Android app writes a short command over Bluetooth Low Energy and reads the answer: `t`, `h` and `l` for temperature, humidity and light, `on` and `off` for the LED. Every value it asks for is also published to the dashboard. The button on the board switches the same LED and keeps the dashboard up to date.
+
+## The script in the repository
+
+`mainnpw.py` connects one board to MQTT and LoRaWAN. It listens on the Cayenne service and reacts to these messages:
+
+| Message | What happens |
+| --- | --- |
+| `05_RED`, `05_GREEN`, `05_BLUE`, `05_OFF` | Sets the colour of the LED |
+| `05_LI` | Acceleration, roll and pitch |
+| `05_LT` | Light |
+| `05_MP` | Pressure, altitude and temperature |
+| `05_SI` | Temperature, humidity and dew point |
+
+The readings appear on the board's console. A press of the button sends the temperature and the battery level over LoRaWAN. The sensor drivers and the MQTT client in `lib` are Pycom's.
+
+## Limits
+
+- **A long chain.** A LoRaWAN reading crosses two online services before it reaches the dashboard, and it stops there if either of them is down.
+- **The script needs two fixes to run.** It uses `socket` without importing it, and the button code uses a temperature sensor that only exists after an `05_SI` message.
+- **One value in the script is a test.** The temperature it sends over MQTT is always 2.40. LoRaWAN gets the real one.
+- **Waiting for LoRaWAN can block.** The script waits for a reply on every loop, which can hold up the MQTT commands.

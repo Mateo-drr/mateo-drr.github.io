@@ -1,0 +1,60 @@
+---
+title: LTE coverage
+summary: A plan for a 4G network in the centre of Leiria, Portugal, with 17 antennas on five sites, tested in simulation with real building shapes.
+status: Bachelor’s coursework, June 2021, with Gonçalo Lopes
+report: Report in Portuguese
+links:
+  - { label: Code, url: 'https://github.com/Mateo-drr/LTEsim' }
+---
+
+## The short version
+
+We planned a mobile network for 0.84 km² of the city, where about 1,900 people live. A MATLAB script places the five sites on a map and works out how strong their signal is on the ground. It does this in two ways, one quick and one detailed, and keeps the stronger answer for each point.
+
+Every point we tested was far above what a phone needs. The weakest got −82 dBm, and a phone works down to about −107.
+
+## The network
+
+Each antenna is a spherical reflector designed for its own frequency and transmitting at 50 watts. Together they use the 800, 1800, 2100 and 2600 MHz bands.
+
+| Site | Height | Antennas | Pointing |
+| --- | --- | --- | --- |
+| 1 | 22 m | 3 | north, southeast, southwest |
+| 2 | 31 m | 2 | north |
+| 3 | 25.5 m | 5 | southeast, southwest |
+| 4 | 20 m | 3 | southeast |
+| 5 | 30 m | 4 | north, southeast, southwest |
+
+The heights include the buildings the antennas stand on. Each of the three directions has its own bands, so an antenna doesn't share one with the antennas that face it.
+
+## How many people it can serve
+
+We assumed that half of the residents use the network, each for 132 minutes a day. That is 89 calls at any moment. To turn away no more than 2% of them, the network needs 102 channels. It has 186, so it would be a little over half full.
+
+## Two ways to estimate a signal
+
+- **Longley-Rice** is a standard model that works from distance, frequency and the shape of the terrain. It is fast.
+- **Ray tracing** follows the paths a signal can take between the buildings, here with up to four reflections. It is slow, but it catches signals that bounce around a corner.
+
+The receivers form a slanted grid, 10 by 15, with about 55 metres between neighbours. For each one, the script records the strongest of the 17 antennas, the power received and which of the two methods gave it.
+
+## Results
+
+| | One narrow street | The whole area |
+| --- | --- | --- |
+| Receivers | 26 | 150 |
+| Average signal | −40 dBm | −31 dBm |
+| Weakest signal | −73 dBm | −82 dBm |
+| Ray tracing was stronger | 81% | 67% |
+
+Ray tracing alone would leave a few receivers without a usable signal, because every reflection costs power. Longley-Rice covers those.
+
+A separate map of the interference between sites shows two weak spots, over the river and next to the stadium.
+
+## Limits
+
+- **The result leans optimistic.** Taking the stronger of two estimates favours whichever method is too generous at that point.
+- **Residents only.** People who come to the centre to work or shop are not counted.
+- **It can't run as published.** It opens an OpenStreetMap file that is not in the repository.
+- **The antennas are stand-ins.** Real sites use flat panel antennas, which spread the signal differently.
+- **The script leaves out the interference.** That calculation is switched off in the published version. The map is in the report.

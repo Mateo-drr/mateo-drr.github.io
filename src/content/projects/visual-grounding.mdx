@@ -1,0 +1,45 @@
+---
+title: Visual grounding
+summary: Finds the object that a sentence describes in a photo and draws a box around it, using CLIP, BERT and a pretrained detector.
+status: Master’s coursework, with Nicola Debole
+started: 2023-04-24
+links:
+  - { label: Code and report, url: 'https://github.com/debryu/Visual-Grounding' }
+---
+
+## The short version
+
+You give the model a photo and a sentence such as “the zebra on the left”, and it returns a box. We wanted to design our own solution instead of following a paper, so we joined three pretrained models: CLIP, BERT and the backbone of a Faster R-CNN detector.
+
+It learned the training photos almost perfectly and new ones only partly. On average, its boxes overlap the correct ones by 94% in training and 45% in validation. When a photo has two of the same object, it often picks the wrong one.
+
+## How it works
+
+1. **CLIP dims what doesn't matter.** The photo is cut into a grid of 16×16 squares. A window of 8×8 squares slides over it, and CLIP scores how well each position matches the sentence. Squares with a low score are darkened.
+2. **The detector's backbone reads the photo.** Its outputs at several scales are joined and squeezed into nine channels.
+3. **BERT reads the sentence.** We added it because, in our tests, CLIP ignored words like “left” and “not”.
+4. **Both become one picture.** The nine image channels fill three quarters of a new image, and the sentence, reshaped, fills the fourth.
+5. **A second backbone reads that picture**, and a stack of plain layers turns the result into the corners of the box.
+
+CLIP takes a few seconds per photo, so this step was run once and its results were saved. The loss multiplies two errors: how badly the boxes overlap, and how far apart their corners are. Either one alone worked worse.
+
+By the git history, the final network and the script that applies CLIP and BERT to the dataset are my part.
+
+## Results
+
+Average overlap (intersection over union) on RefCOCOg:
+
+| Version | Training | Validation |
+| --- | ---: | ---: |
+| Final model, 256-pixel images | 0.937 | 0.446 |
+| Without the last skip connection and normalization | 0.935 | 0.425 |
+| First design, 128-pixel images | 0.909 | 0.330 |
+
+We also trained the first design without one of its helpers, and recorded only the loss. Without CLIP, the validation loss rose from 331 to 419. Without BERT, even the training loss stayed more than 30 times higher, since the model can't know which object is meant.
+
+## Limits
+
+- **It overfits.** Changing the colours of the training photos, a common remedy, made it worse.
+- **No test score.** The test at the end of our notebook stopped on a file error.
+- **The validation photos may not be new to it.** RefCOCOg uses photos from COCO, and the detector's backbone was pretrained on COCO.
+- **The CLIP step can't say “not here”.** Scores are stretched to the full range for each photo, so something is always highlighted.

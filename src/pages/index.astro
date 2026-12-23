@@ -3,7 +3,7 @@ import site from '../../site.config';
 import Floor from '../components/Floor.astro';
 import WorkList from '../components/WorkList.astro';
 import Base from '../layouts/Base.astro';
-import { getFeatured, profileLinks } from '../lib/content';
+import { getFeatured } from '../lib/content';
 
 const { job } = site;
 ---
@@ -11,14 +11,14 @@ const { job } = site;
 <Base>
   <section class="wrap label">
     <h1 class="caps">{site.name}</h1>
-    <div>
-      <p class="lead">
-        {job.title} at <a href={job.url}>{job.company}</a> in {job.place}, working on {job.focus}.
-      </p>
-      <ul class="links profiles">
-        {profileLinks.map((link) => <li><a class="button" href={link.url}>{link.label}</a></li>)}
+    <p class="lead">{job.title} at <a href={job.url}>{job.company}</a></p>
+    {site.education.length > 0 && (
+      <ul class="degrees">
+        {site.education.map((d) => (
+          <li>{d.degree}, <a href={d.url}>{d.school}</a>{d.now && <span> (now {d.now})</span>}</li>
+        ))}
       </ul>
-    </div>
+    )}
   </section>
   <Floor />
   <div class="wrap page">
@@ -37,15 +37,12 @@ const { job } = site;
 
 <style>
   .label { padding-block: clamp(2.75rem, 6.5vw, 5rem) clamp(1.75rem, 3vw, 2.5rem); }
-  .label > div { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.5rem 3rem; margin-top: 0.9rem; }
   /* Smaller than the titles of the other pages, on purpose: the scene leads here, not the name. */
   h1 { font-size: clamp(1.55rem, 2.6vw, 2.1rem); letter-spacing: 0.14em; }
-  .lead { max-width: 31rem; }
-  .profiles { gap: 0.75rem; }
-  .button {
-    display: inline-block; padding: 0.55rem 1.35rem; border: 1px solid var(--ink); border-radius: var(--radius);
-    color: var(--ink); text-decoration: none; transition: background 0.2s, color 0.2s;
-  }
-  .button:hover { background: var(--ink); color: var(--on-ink); }
+  .lead { margin-top: 0.9rem; }
+  .degrees { list-style: none; padding: 0; margin-top: 0.6rem; color: var(--muted); max-width: 44rem; }
+  .degrees li + li { margin-top: 0.25rem; }
+  /* Keeps "(now …)" in one piece where there is room for it. */
+  @media (min-width: 36rem) { .degrees span { white-space: nowrap; } }
   .more { margin-top: 2.75rem; }
 </style>

@@ -18,6 +18,9 @@ const schema = z
       place: z.string().min(1),
       focus: z.string().min(1),
     }),
+    education: z.array(
+      z.strictObject({ degree: z.string().min(1), school: z.string().min(1), now: z.string().min(1).optional(), url: z.url() }),
+    ),
     description: z.string().min(1).max(200),
     url: z.url(),
     language: z.string().min(2),
