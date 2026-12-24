@@ -1,0 +1,175 @@
+---
+// The rules of world/ and main.py from the repository, running in the browser.
+import Choices from './Choices.astro';
+---
+
+<figure class="demo world">
+  <div class="controls">
+    <Choices name="world-sight" legend="Can they see food?" options={[{ value: 'no', label: 'No, as published' }, { value: 'yes', label: 'Yes, as planned' }]} />
+    <Choices name="world-speed" legend="Speed" options={[{ value: '1', label: 'Normal' }, { value: '8', label: '8 times' }]} />
+  </div>
+  <canvas width="1280" height="768" role="img" aria-label="A map of land and water with small coloured squares, the programs, walking over it"></canvas>
+  <p class="acts">
+    <button class="act" type="button" data-run>Start</button>
+    <button class="act" type="button" data-new>New world</button>
+  </p>
+  <p class="say num"></p>
+  <figcaption class="muted"><slot /></figcaption>
+</figure>
+
+<script>
+  import { chosen, clock, demo } from '../../lib/demo';
+  import { land } from '../../lib/perlin';
+
+  type Suit = 'blue' | 'white' | 'green' | 'red' | 'orange';
+  const suits: Record<Suit, string> = { blue: '#0064ff', white: '#ffffff', green: '#00ff00', red: '#ff0000', orange: '#ffa500' };
+  const skills = ['agility', 'aggressiveness', 'stamina', 'charisma', 'strength'] as const;
+  type Genes = { suit: Suit } & Record<(typeof skills)[number], number>;
+  interface Program { x: number; y: number; genes: Genes; hunger: number; ate: boolean; child: boolean }
+
+  // The part of the endless map that shows. Programs appear at 0, 0.
+  const [COLS, ROWS, CELL] = [160, 96, 8];
+  const [LEFT, TOP] = [-50, -55];
+  const at = (x: number, y: number) => `${y},${x}`;
+  const pick = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)]!;
+  const digit = () => Math.floor(Math.random() * 10);
+
+  demo('world', (figure, find) => {
+    const canvas = find<HTMLCanvasElement>('canvas');
+    const c = canvas.getContext('2d')!;
+    const run = find('[data-run]');
+    const map = document.createElement('canvas');
+    [map.width, map.height] = [COLS, ROWS];
+
+    let programs = new Map<string, Program>();
+    let food = new Set<string>();
+    let [born, gone, turns] = [0, 0, 0];
+    let pointed: { x: number; y: number } | null = null;
+
+    const paint = () => {
+      const m = map.getContext('2d')!;
+      for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+        m.fillStyle = land(x + LEFT, y + TOP) ? '#000' : '#6e8296';
+        m.fillRect(x, y, 1, 1);
+      }
+    };
+    const genes = (): Genes => ({ suit: pick(Object.keys(suits) as Suit[]), agility: digit(), aggressiveness: digit(), stamina: digit(), charisma: digit(), strength: digit() });
+    const cross = (a: Genes, b: Genes): Genes => {
+      const child = { ...a };
+      if (Math.random() < 0.5) child.suit = b.suit;
+      for (const key of skills) {
+        if (Math.random() < 0.5) child[key] = b[key];
+        if (Math.random() < 0.05) child[key] = digit();
+      }
+      return child;
+    };
+    const add = (x: number, y: number, g: Genes, child = false) => programs.set(at(x, y), { x, y, genes: g, hunger: 10, ate: false, child });
+
+    const near = <T extends { x: number; y: number }>(p: Program, list: Iterable<T>, wanted: (item: T) => boolean) => {
+      for (const item of list) if (Math.abs(item.x - p.x) <= 10 && Math.abs(item.y - p.y) <= 10 && wanted(item)) return item;
+      return null;
+    };
+    const step = () => {
+      turns++;
+      if (Math.random() < 0.1) food.add(at(Math.floor(Math.random() * COLS) + LEFT, Math.floor(Math.random() * ROWS) + TOP));
+      if (Math.random() < 0.01) add(0, 0, genes());
+      const sees = chosen(figure, 'sight') === 'yes';
+      const meals = sees ? [...food].map((key) => key.split(',').map(Number)).map(([y, x]) => ({ x: x!, y: y! })) : [];
+
+      for (const p of [...programs.values()].sort(() => Math.random() - 0.5)) {
+        const was = at(p.x, p.y);
+        if (programs.get(was) !== p) continue;
+        if (Math.random() < 0.1) {
+          const goal = near(p, meals, (f) => land(f.x, f.y)) ??
+            near(p, programs.values(), (o) => o !== p && o.genes.suit === p.genes.suit && Math.random() < 0.5);
+          const [dx, dy] = goal ? [Math.sign(goal.x - p.x), Math.sign(goal.y - p.y)] : [Math.floor(Math.random() * 3) - 1, Math.floor(Math.random() * 3) - 1];
+          const [x, y] = [p.x + dx, p.y + dy];
+          const there = programs.get(at(x, y));
+          if (land(x, y)) {
+            if (food.delete(at(x, y))) p.ate = true;
+            if (there && there !== p) {
+              add(20, 20, cross(p.genes, there.genes), true);
+              born++;
+            } else {
+              programs.delete(was);
+              [p.x, p.y] = [x, y];
+              programs.set(at(x, y), p);
+            }
+          }
+        }
+        // As published: one meal, and hunger never comes back.
+        p.hunger += p.ate ? 1 : -0.1 * Math.random();
+        if (p.hunger < 0) {
+          programs.delete(at(p.x, p.y));
+          gone++;
+        }
+      }
+    };
+
+    const say = () => {
+      const p = pointed && near({ ...pointed } as Program, programs.values(), (o) => Math.abs(o.x - pointed!.x) < 3 && Math.abs(o.y - pointed!.y) < 3);
+      find('.say').textContent = p
+        ? `${p.child ? 'A child' : 'A program'} in ${p.genes.suit}: ${skills.map((s) => `${s} ${p.genes[s]}`).join(', ')}. ${p.ate ? 'It has eaten.' : 'It is getting hungry.'}`
+        : `Turn ${turns.toLocaleString('en')}: ${programs.size} program${programs.size === 1 ? '' : 's'}, ${born.toLocaleString('en')} born, ${gone} starved.`;
+    };
+    const draw = () => {
+      c.imageSmoothingEnabled = false;
+      c.drawImage(map, 0, 0, canvas.width, canvas.height);
+      c.fillStyle = '#ffff00';
+      for (const key of food) {
+        const [y, x] = key.split(',').map(Number) as [number, number];
+        c.fillRect((x - LEFT) * CELL, (y - TOP) * CELL, CELL, CELL);
+      }
+      for (const p of programs.values()) {
+        c.fillStyle = suits[p.genes.suit];
+        c.fillRect((p.x - LEFT) * CELL, (p.y - TOP) * CELL, CELL * 2, CELL * 2);
+      }
+      say();
+    };
+    const time = clock(figure, 60, step, draw);
+    const reset = () => {
+      programs = new Map();
+      food = new Set();
+      [born, gone, turns] = [0, 0, 0];
+      add(0, 0, genes());
+      add(10, 10, genes());
+      draw();
+    };
+
+    run.addEventListener('click', () => {
+      if (time.running) time.stop();
+      else time.start();
+      run.textContent = time.running ? 'Pause' : 'Go on';
+    });
+    find('[data-new]').addEventListener('click', reset);
+    figure.addEventListener('change', () => time.speed(Number(chosen(figure, 'speed'))));
+
+    const spot = (event: PointerEvent | MouseEvent) => {
+      const box = canvas.getBoundingClientRect();
+      return {
+        x: Math.floor(((event.clientX - box.left) / box.width) * COLS) + LEFT,
+        y: Math.floor(((event.clientY - box.top) / box.height) * ROWS) + TOP,
+      };
+    };
+    canvas.addEventListener('pointermove', (event) => {
+      pointed = spot(event);
+      say();
+    });
+    canvas.addEventListener('pointerleave', () => {
+      pointed = null;
+      say();
+    });
+    canvas.addEventListener('click', (event) => {
+      const { x, y } = spot(event);
+      food.add(at(x, y));
+      draw();
+    });
+    paint();
+    reset();
+  });
+</script>
+
+<style>
+  canvas { width: 100%; height: auto; display: block; image-rendering: pixelated; border-radius: calc(var(--radius) * 0.4); border: 1px solid var(--line); cursor: crosshair; }
+  .say { min-height: 3.2em; }
+</style>

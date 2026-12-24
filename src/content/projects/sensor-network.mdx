@@ -7,6 +7,8 @@ links:
   - { label: Code of one board, url: 'https://github.com/Mateo-drr/MQTT-LoRa-BLEcoms' }
 ---
 
+import RadioMessage from '../../components/demos/RadioMessage.astro';
+
 ## The short version
 
 Two LoPy4 boards, each with a Pysense sensor shield, share one dashboard. One of them is the master. It collects the readings of both and sends them out in two ways: by MQTT over Wi-Fi, and over LoRaWAN, which is slow but reaches kilometres on little power. A phone can also ask a board directly over Bluetooth.
@@ -25,6 +27,10 @@ The report describes the whole project. The repository only has a script for a s
 | 1 and 4 | Temperature, outdoors and indoors | 2 |
 | 2 and 5 | Humidity, outdoors and indoors | 1 |
 | 3 and 6 | Light, outdoors and indoors | 2 |
+
+<RadioMessage>
+  The message as the master sends it, 22 bytes for six values. Every value starts with its channel and its type, in grey. Point at a part to read it.
+</RadioMessage>
 
 ## From the phone
 

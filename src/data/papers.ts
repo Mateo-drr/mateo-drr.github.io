@@ -70,7 +70,7 @@ export const sections: { title: string; note?: string; papers: Paper[] }[] = [
         language: 'pt',
         translation: 'Machine learning for coding omnidirectional video',
         authors: ['G. Lopes', 'M. Rodríguez'],
-        venue: 'Instituto Politécnico de Leiria',
+        venue: 'Universidade de Leiria e Oeste',
         year: 2021,
         kind: 'Bachelor’s thesis',
         reports: { 'image-compression': 'Thesis in Portuguese' },
@@ -172,7 +172,7 @@ export const sections: { title: string; note?: string; papers: Paper[] }[] = [
       {
         title: 'Tracking small animals with GPS and other radio systems',
         authors: ['M. Rodríguez'],
-        venue: 'Instituto Politécnico de Leiria',
+        venue: 'Universidade de Leiria e Oeste',
         details: 'Seminars',
         year: 2021,
         reports: { 'animal-tracking': 'Report in Portuguese' },
@@ -180,7 +180,7 @@ export const sections: { title: string; note?: string; papers: Paper[] }[] = [
       {
         title: 'Home monitoring',
         authors: ['G. Lopes', 'M. Rodríguez'],
-        venue: 'Instituto Politécnico de Leiria',
+        venue: 'Universidade de Leiria e Oeste',
         details: 'Electronic Systems for the Internet of Things',
         year: 2021,
         reports: { 'home-monitoring': 'Report in Portuguese' },
@@ -189,7 +189,7 @@ export const sections: { title: string; note?: string; papers: Paper[] }[] = [
       {
         title: 'LTE coverage',
         authors: ['G. Lopes', 'M. Rodríguez'],
-        venue: 'Instituto Politécnico de Leiria',
+        venue: 'Universidade de Leiria e Oeste',
         details: 'Mobile Communications',
         year: 2021,
         reports: { 'lte-coverage': 'Report in Portuguese' },
@@ -198,7 +198,7 @@ export const sections: { title: string; note?: string; papers: Paper[] }[] = [
       {
         title: 'Greenhouse controller',
         authors: ['G. Lopes', 'M. Rodríguez'],
-        venue: 'Instituto Politécnico de Leiria',
+        venue: 'Universidade de Leiria e Oeste',
         details: 'Embedded Computing Systems',
         year: 2021,
         reports: { 'greenhouse-controller': 'Report in Portuguese' },
@@ -207,7 +207,7 @@ export const sections: { title: string; note?: string; papers: Paper[] }[] = [
       {
         title: 'Sensor network',
         authors: ['G. Lopes', 'M. Rodríguez'],
-        venue: 'Instituto Politécnico de Leiria',
+        venue: 'Universidade de Leiria e Oeste',
         details: 'Sensor Networks',
         year: 2020,
         reports: { 'sensor-network': 'Report in Portuguese' },
@@ -216,7 +216,7 @@ export const sections: { title: string; note?: string; papers: Paper[] }[] = [
       {
         title: 'FPGA arcade game',
         authors: ['G. Lopes', 'M. Rodríguez'],
-        venue: 'Instituto Politécnico de Leiria',
+        venue: 'Universidade de Leiria e Oeste',
         details: 'Programmable Electronics',
         year: 2020,
         reports: { 'fpga-arcade-game': 'Report in Portuguese' },
@@ -225,7 +225,7 @@ export const sections: { title: string; note?: string; papers: Paper[] }[] = [
       {
         title: 'Oven control',
         authors: ['M. Rodríguez', 'J. D. Sánchez'],
-        venue: 'Instituto Politécnico de Leiria',
+        venue: 'Universidade de Leiria e Oeste',
         details: 'Instrumentation and Control Laboratory',
         year: 2020,
         reports: { 'oven-control': 'Report in Portuguese' },
@@ -234,7 +234,7 @@ export const sections: { title: string; note?: string; papers: Paper[] }[] = [
       {
         title: 'Box sorter and moving bridge',
         authors: ['M. Rodríguez', 'J. D. Sánchez'],
-        venue: 'Instituto Politécnico de Leiria',
+        venue: 'Universidade de Leiria e Oeste',
         details: 'Process Automation',
         year: 2020,
         reports: {
@@ -246,7 +246,7 @@ export const sections: { title: string; note?: string; papers: Paper[] }[] = [
       {
         title: 'Three-phase rectifiers and DC-DC converters',
         authors: ['M. Rodríguez', 'J. D. Sánchez', 'A. B. Pérez'],
-        venue: 'Instituto Politécnico de Leiria',
+        venue: 'Universidade de Leiria e Oeste',
         details: 'Power Electronics',
         year: 2020,
         reports: { 'power-converters': 'Report in Portuguese' },
@@ -254,7 +254,7 @@ export const sections: { title: string; note?: string; papers: Paper[] }[] = [
       {
         title: 'Audio over a noisy channel',
         authors: ['M. Rodríguez'],
-        venue: 'Instituto Politécnico de Leiria',
+        venue: 'Universidade de Leiria e Oeste',
         details: 'Telecommunications Fundamentals',
         year: 2020,
         reports: { 'signal-processing': 'Report in Portuguese' },
@@ -263,7 +263,7 @@ export const sections: { title: string; note?: string; papers: Paper[] }[] = [
       {
         title: 'Lap counter',
         authors: ['J. D. Sánchez', 'M. Rodríguez'],
-        venue: 'Instituto Politécnico de Leiria',
+        venue: 'Universidade de Leiria e Oeste',
         details: 'Microprocessors',
         year: 2020,
         reports: { 'lap-counter': 'Report in Portuguese' },
@@ -272,7 +272,7 @@ export const sections: { title: string; note?: string; papers: Paper[] }[] = [
       {
         title: 'Electric car fleet',
         authors: ['M. Rodríguez', 'J. D. Sánchez'],
-        venue: 'Instituto Politécnico de Leiria',
+        venue: 'Universidade de Leiria e Oeste',
         details: 'Programming',
         year: 2019,
         reports: { 'electric-car-fleet': 'Report in Portuguese' },

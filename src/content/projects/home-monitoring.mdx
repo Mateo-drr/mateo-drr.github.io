@@ -10,6 +10,7 @@ links:
 import Photos from '../../components/Photos.astro';
 import armed from '../../assets/projects/home-monitoring-armed.jpg';
 import intruder from '../../assets/projects/home-monitoring-intruder.jpg';
+import BreakIn from '../../components/demos/BreakIn.astro';
 
 ## The short version
 
@@ -42,6 +43,10 @@ The PIC's network code comes from Microchip's code generator. We wrote the alarm
 2. The PIC offers five CoAP addresses: system, alarm, window, door and motion. Node-RED asks for them every two seconds.
 3. If the alarm is on, Node-RED publishes it over MQTT to `local/seguranca/alarme` and calls an IFTTT webhook, which sends the email.
 4. The ESP32 listens to that topic and flashes "INTRUSO" on its screen.
+
+<BreakIn>
+  A simulation with the waiting times of the real system. How long the email takes is not included.
+</BreakIn>
 
 The alarm stays on until someone turns it off from the dashboard. Arming the system and switching the lights work the same way in the other direction.
 

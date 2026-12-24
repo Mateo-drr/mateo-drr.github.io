@@ -8,6 +8,9 @@ links:
   - { label: Original paper, url: 'https://arxiv.org/abs/2307.09933' }
 ---
 
+import ColouredDigits from '../../components/demos/ColouredDigits.astro';
+import TenRuns from '../../components/demos/TenRuns.astro';
+
 ## The short version
 
 A model that learns to tell cows from camels may only learn grass from sand. The usual cure is to ignore such clues. The paper “Spuriosity Didn’t Kill the Classifier”, by Cian Eastwood and others, uses them when they help.
@@ -19,6 +22,10 @@ Its code wasn't available when I did this, so I rebuilt the method from the text
 Handwritten digits are split into two groups, 0 to 4 and 5 to 9, and coloured red or green. In training, the colour matches the label 80% or 90% of the time. In the test it matches only 10% of the time, so a model that trusts colour fails. A quarter of the labels are also wrong on purpose, which means that the shape alone can't give more than 75%.
 
 The dataset code is the same as in [Colored MNIST](/projects/colored-mnist/).
+
+<ColouredDigits>
+  Forty MNIST digits painted with the rules of the test. Crossed out means that the answer is wrong.
+</ColouredDigits>
 
 ## Three ways to train
 
@@ -38,7 +45,11 @@ Average accuracy over ten runs, at the epoch with the best balance between the t
 | IRM | 68.9% | 68.8% | 64.3% |
 | SFB | 73.6% | 74.6% | 63.4% |
 
-At the epoch with the best test accuracy, IRM gets 65.0% and SFB 67.4%, give or take 3.8 points.
+At the epoch with the best test accuracy, IRM gets 64.9% and SFB 67.4%, give or take 3.8 points.
+
+<TenRuns>
+  Every run behind these averages. SFB changes much more from run to run than IRM.
+</TenRuns>
 
 ## Limits
 

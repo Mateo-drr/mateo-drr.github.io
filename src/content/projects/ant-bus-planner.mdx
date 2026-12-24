@@ -8,6 +8,8 @@ links:
   - { label: Code, url: 'https://github.com/Mateo-drr/AntsBusPlanner' }
 ---
 
+import BusMap from '../../components/demos/BusMap.astro';
+
 ## The short version
 
 Ants find short paths by leaving a scent that others follow. Ant colony optimization copies that idea to solve route problems. Here it designs a new set of bus lines for Trento's 400 stops, where busy stops need several lines and quiet ones need only one.
@@ -38,6 +40,10 @@ The repository has five saved plans, named after their settings. The lengths are
 | Existing lines | 382 km | 0.40 km | |
 
 The total for the existing lines is too low, because 128 of their 1,115 stops have a name without a known position. The distance between stops is the fairer comparison.
+
+<BusMap>
+  The 400 stops and the saved plans, in straight lines. The existing lines skip the stops without a known position.
+</BusMap>
 
 At first the score also rewarded busy stops. In the smallest runs the plans were much better without that. With more ants the difference was not clear, so the saved code leaves it out.
 

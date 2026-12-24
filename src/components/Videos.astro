@@ -1,0 +1,41 @@
+---
+// Videos on YouTube, each with a frame of it stored on this site, so nothing loads from YouTube until someone clicks.
+// The caption is the slot. The frames live in src/assets/projects and look best at 4:3.
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+  videos: { id: string; title: string; about: string; frame: ImageMetadata }[];
+}
+const { videos } = Astro.props;
+---
+
+<figure class="videos">
+  <ul>
+    {videos.map(({ id, title, about, frame }) => (
+      <li>
+        <a href={`https://www.youtube.com/watch?v=${id}`}>
+          <span class="frame">
+            <Image src={frame} alt="" widths={[266, 400, 532].filter((w) => w <= frame.width)} sizes="(min-width: 40rem) 17rem, 45vw" />
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg>
+          </span>
+          <span class="title">{title}</span>
+        </a>
+        <span class="muted num">{about}</span>
+      </li>
+    ))}
+  </ul>
+  <figcaption class="muted"><slot /></figcaption>
+</figure>
+
+<style>
+  .videos { display: grid; gap: 0.9rem; }
+  .videos ul { display: grid; grid-template-columns: repeat(2, minmax(0, 17rem)); gap: 1.1rem 0.9rem; margin: 0; padding: 0; list-style: none; }
+  .videos li { margin: 0; font-size: 0.92rem; line-height: 1.4; }
+  a { display: grid; gap: 0.45rem; }
+  .frame { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; border: 1px solid var(--line); border-radius: calc(var(--radius) * 0.5); }
+  .frame :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* Frames are dark in both modes, so the sign on them always is too. */
+  svg { position: absolute; left: 0.45rem; bottom: 0.45rem; width: 1.9rem; padding: 0.3rem; border-radius: 50%; background: rgb(0 0 0 / 0.78); fill: #fff; }
+  figcaption { font-size: 0.92rem; max-width: 31rem; }
+</style>

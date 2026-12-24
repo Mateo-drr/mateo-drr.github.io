@@ -1,0 +1,56 @@
+---
+// The temperature presets of the app, from GestorPlantas.java.
+import Dial from './Dial.astro';
+
+const crops: [string, number, number][] = [
+  ['Carrots', 13, 24], ['Potatoes', 7, 13], ['Lettuce', 16, 18], ['Bell peppers', 21, 27], ['Radishes', 16, 18],
+  ['Broccoli', 4, 21], ['Beetroots', 10, 21], ['Champignons', 13, 16], ['Tomatoes', 13, 24],
+];
+const top = 30;
+---
+
+<figure class="demo crops">
+  <Dial id="crop-temp" label="Temperature" min={0} max={top} value={15} show="15 °C" />
+  <p class="say" aria-live="polite"></p>
+  <ul>
+    {crops.map(([name, low, high]) => (
+      <li data-low={low} data-high={high}>
+        <span>{name}</span>
+        <span class="track" aria-hidden="true"><i style={`left: ${(low / top) * 100}%; width: ${((high - low) / top) * 100}%`} /></span>
+        <span class="num muted">{low} to {high} °C</span>
+      </li>
+    ))}
+  </ul>
+  <figcaption class="muted"><slot /></figcaption>
+</figure>
+
+<script>
+  import { demo } from '../../lib/demo';
+
+  demo('crops', (figure, find) => {
+    const dial = find<HTMLInputElement>('input');
+    const update = () => {
+      const t = Number(dial.value);
+      const rows = [...figure.querySelectorAll<HTMLElement>('li')];
+      figure.style.setProperty('--t', String(t / Number(dial.max)));
+      for (const row of rows) row.classList.toggle('fits', t >= Number(row.dataset['low']) && t <= Number(row.dataset['high']));
+      const fits = rows.filter((row) => row.classList.contains('fits')).length;
+      find('output').textContent = `${t} °C`;
+      find('.say').textContent = `${t} °C suits ${fits || 'none'} of the nine crops.`;
+    };
+    dial.addEventListener('input', update);
+    update();
+  });
+</script>
+
+<style>
+  ul { list-style: none; padding: 0; margin: 0; max-width: 38rem; display: grid; gap: 0.35rem; }
+  li { margin: 0; display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) 6.5rem; gap: 1rem; align-items: center; font-size: 0.94rem; color: var(--muted); }
+  li:global(.fits) { color: var(--text); }
+  .track { position: relative; height: 1.4rem; background: linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat; }
+  .track i { position: absolute; top: 0.4rem; height: 0.6rem; border-radius: 4px; background: var(--control); }
+  li:global(.fits) .track i { background: var(--ink); }
+  .track::after { content: ''; position: absolute; inset: 0 auto 0 calc(var(--t, 0.5) * 100% - 1px); width: 2px; background: var(--text); }
+  li > :last-child { text-align: right; }
+  @container (max-width: 32rem) { li { grid-template-columns: 6.5rem minmax(0, 1fr); } li > :last-child { display: none; } }
+</style>

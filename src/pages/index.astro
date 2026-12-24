@@ -1,6 +1,5 @@
 ---
 import site from '../../site.config';
-import Floor from '../components/Floor.astro';
 import WorkList from '../components/WorkList.astro';
 import Base from '../layouts/Base.astro';
 import { getFeatured } from '../lib/content';
@@ -8,20 +7,20 @@ import { getFeatured } from '../lib/content';
 const { job } = site;
 ---
 
-<Base>
-  <section class="wrap label">
+<Base clear>
+  <section class="wrap hero">
     <h1 class="caps">{site.name}</h1>
     <p class="lead">{job.title} at <a href={job.url}>{job.company}</a></p>
     {site.education.length > 0 && (
       <ul class="degrees">
         {site.education.map((d) => (
-          <li>{d.degree}, <a href={d.url}>{d.school}</a>{d.now && <span> (now {d.now})</span>}</li>
+          <li>{d.degree}, <a href={d.url}>{d.school}</a></li>
         ))}
       </ul>
     )}
   </section>
-  <Floor />
-  <div class="wrap page">
+  <div class="wrap page work">
+    <div class="veil" aria-hidden="true"></div>
     <section class="split">
       <h2>Selected work</h2>
       <div>
@@ -36,13 +35,16 @@ const { job } = site;
 </Base>
 
 <style>
-  .label { padding-block: clamp(2.75rem, 6.5vw, 5rem) clamp(1.75rem, 3vw, 2.5rem); }
-  /* Smaller than the titles of the other pages, on purpose: the scene leads here, not the name. */
+  /* The city has the first screen, and the first project shows at the bottom of it. */
+  .hero { min-height: calc(100svh - 11rem); padding-block: clamp(2.75rem, 6.5vw, 5rem) 9rem; }
+  @media (min-width: 40rem) { .hero { min-height: calc(100svh - 14rem); padding-bottom: 7rem; } }
+  /* The veil under the text. It starts softly above it and covers more of the city as the page moves up. */
+  .work { position: relative; }
+  .veil { position: absolute; z-index: -1; inset: -7rem 0 0; mask: linear-gradient(transparent, #000 9rem); }
+  /* Smaller than the titles of the other pages, on purpose: the city leads here, not the name. */
   h1 { font-size: clamp(1.55rem, 2.6vw, 2.1rem); letter-spacing: 0.14em; }
   .lead { margin-top: 0.9rem; }
   .degrees { list-style: none; padding: 0; margin-top: 0.6rem; color: var(--muted); max-width: 44rem; }
   .degrees li + li { margin-top: 0.25rem; }
-  /* Keeps "(now …)" in one piece where there is room for it. */
-  @media (min-width: 36rem) { .degrees span { white-space: nowrap; } }
   .more { margin-top: 2.75rem; }
 </style>

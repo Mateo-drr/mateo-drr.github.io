@@ -1,11 +1,13 @@
 ---
 title: Hydra
 summary: A convolution that bends its input differently at every position in the image, before the filter is applied.
-status: Experiment
+status: In development
 started: 2026-06-14
 links:
   - { label: Code, url: 'https://github.com/Mateo-drr/Hydra' }
 ---
+
+import HydraPatches from '../../components/demos/HydraPatches.astro';
 
 ## The short version
 
@@ -25,6 +27,10 @@ Hydra builds on Snake, an activation function from [Ziyin and others](https://ar
 x = self.hydra(x)  # one learned wave per position and channel
 out = torch.einsum("bscpq, ocpq -> bso", x, self.weight)
 ```
+
+<HydraPatches>
+  One channel of a small image, 6 by 6. The squares show what each position adds to its input, and the plot the whole function. The layer starts with random values of a between 0 and 10 and learns from there. Snake starts at 0.5 everywhere.
+</HydraPatches>
 
 The filter is still shared across the image, but what it sees now depends on where it is.
 

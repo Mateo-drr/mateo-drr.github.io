@@ -1,0 +1,232 @@
+---
+// The circuit's rules, rebuilt for the browser: same room, sizes, speeds, sprites and starting positions.
+---
+
+<figure class="demo game">
+  <div class="screen">
+    <canvas width="640" height="480" tabindex="0" role="img" aria-label="The game. Move with the arrow keys and shoot with the space bar."></canvas>
+    <button class="act" type="button" data-start>Start</button>
+  </div>
+  <p class="say num" aria-live="polite">Three levels, three tries. Move with the arrow keys and shoot with the space bar.</p>
+  <div class="pad" aria-hidden="true">
+    <button class="act" type="button" tabindex="-1" data-key="up">↑</button>
+    <button class="act" type="button" tabindex="-1" data-key="left">←</button>
+    <button class="act" type="button" tabindex="-1" data-key="down">↓</button>
+    <button class="act" type="button" tabindex="-1" data-key="right">→</button>
+    <button class="act" type="button" tabindex="-1" data-key="shoot">Shoot</button>
+  </div>
+  <figcaption class="muted"><slot /></figcaption>
+</figure>
+
+<script>
+  import { clock, demo } from '../../lib/demo';
+  import sprites from '../../data/fpga-sprites.json';
+
+  type Way = 'up' | 'down' | 'left' | 'right';
+  interface Foe { x: number; y: number; vx: number; vy: number; alive: boolean; flip: boolean }
+
+  // Three bits per pixel: red, green, blue. Black means "nothing here".
+  const colour = (bits: number) => `rgb(${bits & 4 ? 255 : 0} ${bits & 2 ? 255 : 0} ${bits & 1 ? 255 : 0})`;
+  const stamp = (pixels: string, side: number, zoom: number) => {
+    const canvas = Object.assign(document.createElement('canvas'), { width: side * zoom, height: side * zoom });
+    const c = canvas.getContext('2d')!;
+    [...pixels].forEach((p, i) => {
+      if (p === '0') return;
+      c.fillStyle = colour(Number(p));
+      c.fillRect((i % side) * zoom, Math.floor(i / side) * zoom, zoom, zoom);
+    });
+    return canvas;
+  };
+  const player = { up: stamp(sprites.back, 32, 1), down: stamp(sprites.front, 32, 1), side: stamp(sprites.side, 32, 1) };
+  const enemy = stamp(sprites.enemy, 16, 2);
+  const solid = { player: { up: sprites.back, down: sprites.front, left: sprites.side, right: sprites.side }, enemy: sprites.enemy };
+
+  demo('game', (figure, find) => {
+    const canvas = find<HTMLCanvasElement>('canvas');
+    const c = canvas.getContext('2d')!;
+    const start = find('[data-start]');
+    const say = find('.say');
+    const held = new Set<string>();
+    const [W, H, SIZE] = [640, 480, 32];
+
+    let state: 'ready' | 'play' | 'over' = 'ready';
+    let level = 1;
+    let tries = 3;
+    let wait = 0;
+    let me = { x: 304, y: 224, way: 'down' as Way };
+    let shot: { x: number; y: number; vx: number; vy: number } | null = null;
+    let foes: Foe[] = [];
+
+    const place = () => {
+      foes = [
+        { x: 8, y: 8, vx: 0, vy: 0, alive: true, flip: false },
+        { x: W - 10 - SIZE, y: 8, vx: 0, vy: 0, alive: level > 1, flip: true },
+        { x: W / 2, y: H - 33 - SIZE, vx: 0, vy: 0, alive: level > 2, flip: true },
+      ];
+      shot = null;
+      wait = 120; // two seconds, to see where the enemies start
+    };
+    const tell = (text: string) => (say.textContent = text);
+    const status = () => tell(`Level ${level} of 3, ${tries === 1 ? 'last try' : `${tries} tries left`}.`);
+    const finish = (text: string) => {
+      state = 'over';
+      tell(text);
+      start.textContent = 'Play again';
+      start.hidden = false;
+      held.clear();
+      time.stop();
+    };
+
+    const drawn = (pixels: string, side: number, zoom: number, flip: boolean, px: number, py: number) => {
+      const col = Math.floor(px / zoom);
+      const row = Math.floor(py / zoom);
+      if (col < 0 || row < 0 || col >= side || row >= side) return false;
+      return pixels[row * side + (flip ? side - 1 - col : col)] !== '0';
+    };
+    /** Two things touch when both want to paint the same pixel. */
+    const touches = (foe: Foe, x: number, y: number) => drawn(solid.enemy, 16, 2, foe.flip, x - foe.x, y - foe.y);
+    const caught = (foe: Foe) => {
+      for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) {
+        if (drawn(solid.player[me.way], 32, 1, me.way === 'left', x, y) && touches(foe, me.x + x, me.y + y)) return true;
+      }
+      return false;
+    };
+    const hit = (foe: Foe) => {
+      for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+        if (shot && sprites.ball[y]![x] === '1' && touches(foe, shot.x + x, shot.y + y)) return true;
+      }
+      return false;
+    };
+
+    const chase = (foe: Foe, home: number) => {
+      const [right, bottom] = [foe.x + SIZE, foe.y + SIZE];
+      if (foe.y === 8) foe.vy = 1;
+      else if (bottom === H - 33) foe.vy = -1;
+      else if (foe.x === 8) foe.vx = home;
+      else if (right === W - 10) foe.vx = -1;
+      else {
+        if (foe.y > me.y + 31) foe.vy = -1;
+        else if (bottom < me.y) foe.vy = 1;
+        if (foe.x >= me.x - 2 && right <= me.x + 33) foe.vx = 0;
+        else if (right < me.x + 31) [foe.vx, foe.flip] = [1, false];
+        else if (foe.x > me.x) [foe.vx, foe.flip] = [-1, true];
+      }
+      foe.x += foe.vx;
+      foe.y += foe.vy;
+    };
+
+    const step = () => {
+      const way = (['down', 'up', 'right', 'left'] as Way[]).find((w) => held.has(w));
+      if (way) me.way = way;
+      if (wait > 0) return void wait--;
+
+      if (way === 'down' && me.y + 31 < H - 36) me.y += 2;
+      if (way === 'up' && me.y > 10) me.y -= 2;
+      if (way === 'right' && me.x + 31 < W - 13) me.x += 2;
+      if (way === 'left' && me.x > 10) me.x -= 2;
+
+      // As in the circuit, a shot in the air turns with the player while the trigger is held.
+      if (held.has('shoot')) {
+        const [vx, vy] = { up: [0, -4], down: [0, 4], left: [-4, 0], right: [4, 0] }[me.way] as [number, number];
+        shot = { x: shot?.x ?? me.x + 16, y: shot?.y ?? me.y + 16, vx, vy };
+      }
+      if (shot) {
+        shot.x += shot.vx;
+        shot.y += shot.vy;
+        if (shot.y < 1 || shot.y + 8 > H - 33 || shot.x < 1 || shot.x + 8 > W - 10) shot = null;
+      }
+      foes.forEach((foe, i) => foe.alive && chase(foe, i ? -1 : 1));
+
+      for (const foe of foes) {
+        if (!foe.alive) continue;
+        if (caught(foe)) {
+          tries--;
+          if (!tries) return finish('Game over.');
+          level = 1;
+          me = { x: 304, y: 224, way: 'down' };
+          place();
+          return void status();
+        }
+        if (hit(foe)) {
+          foe.alive = false;
+          shot = null;
+        }
+      }
+      if (foes.every((foe) => !foe.alive)) {
+        if (level === 3) return finish('Winner! All three levels cleared.');
+        level++;
+        place();
+        status();
+      }
+    };
+
+    const draw = () => {
+      c.fillStyle = '#fff';
+      c.fillRect(0, 0, W, H);
+      const sprite = (image: HTMLCanvasElement, x: number, y: number, flip: boolean) => {
+        c.save();
+        c.translate(flip ? x + SIZE : x, y);
+        if (flip) c.scale(-1, 1);
+        c.drawImage(image, 0, 0);
+        c.restore();
+      };
+      if (shot) {
+        c.fillStyle = colour(3);
+        sprites.ball.forEach((row, y) => [...row].forEach((bit, x) => bit === '1' && c.fillRect(shot!.x + x, shot!.y + y, 1, 1)));
+      }
+      for (const foe of foes) if (foe.alive) sprite(enemy, foe.x, foe.y, foe.flip);
+      sprite(me.way === 'up' ? player.up : me.way === 'down' ? player.down : player.side, me.x, me.y, me.way === 'left');
+      c.fillStyle = colour(1);
+      c.fillRect(0, 0, W, 9);
+      c.fillRect(0, H - 33, W, 33);
+      c.fillRect(0, 0, 9, H);
+      c.fillRect(W - 10, 0, 10, H);
+    };
+    const time = clock(figure, 60, step, draw);
+
+    start.addEventListener('click', () => {
+      [level, tries, state] = [1, 3, 'play'];
+      me = { x: 304, y: 224, way: 'down' };
+      place();
+      status();
+      start.hidden = true;
+      canvas.focus({ preventScroll: true });
+      time.start();
+    });
+    const keys: Record<string, string> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', ' ': 'shoot' };
+    canvas.addEventListener('keydown', (event) => {
+      const key = keys[event.key];
+      if (!key || state !== 'play') return;
+      event.preventDefault();
+      held.add(key);
+    });
+    canvas.addEventListener('keyup', (event) => held.delete(keys[event.key] ?? ''));
+    canvas.addEventListener('blur', () => held.clear());
+    for (const button of figure.querySelectorAll<HTMLElement>('[data-key]')) {
+      const key = button.dataset['key']!;
+      button.addEventListener('pointerdown', (event) => {
+        event.preventDefault();
+        if (state === 'play') held.add(key);
+      });
+      for (const end of ['pointerup', 'pointerleave', 'pointercancel']) button.addEventListener(end, () => held.delete(key));
+      button.addEventListener('contextmenu', (event) => event.preventDefault());
+    }
+    if (matchMedia('(pointer: coarse)').matches) tell('Three levels, three tries. Move and shoot with the buttons below.');
+    place();
+    draw();
+  });
+</script>
+
+<style>
+  .screen { position: relative; max-width: 40rem; }
+  canvas { width: 100%; height: auto; display: block; image-rendering: pixelated; border-radius: calc(var(--radius) * 0.4); }
+  [data-start] { position: absolute; inset: 62% auto auto 50%; translate: -50% 0; padding-inline: 1.8rem; }
+  .pad { display: none; grid-template-columns: repeat(3, 3.2rem) 1fr; gap: 0.4rem; max-width: 26rem; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .pad button { min-height: 3.2rem; padding: 0; font-size: 1.1rem; touch-action: none; }
+  [data-key='up'] { grid-area: 1 / 2; }
+  [data-key='left'] { grid-area: 2 / 1; }
+  [data-key='down'] { grid-area: 2 / 2; }
+  [data-key='right'] { grid-area: 2 / 3; }
+  [data-key='shoot'] { grid-area: 1 / 4 / 3 / 5; margin-left: 1rem; }
+  @media (pointer: coarse) { .pad { display: grid; } }
+</style>

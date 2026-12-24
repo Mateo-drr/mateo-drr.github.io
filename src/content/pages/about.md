@@ -11,7 +11,7 @@ I designed and trained Emotiva V2, a model that predicts where people look in an
 
 ## Background
 
-I grew up in Ecuador and studied computer and electronics engineering at the [Instituto Politécnico de Leiria](https://www.ulo.pt/en/) in Portugal, now the Universidade de Leiria e Oeste. My bachelor's thesis there, a neural network that compresses images, was my first machine learning project. After that I worked at Cognizant in Lisbon as a reverse engineer. In 2022 I moved to Italy for a master's in Artificial Intelligence Systems at the [University of Trento](https://www.unitn.it/en), which I finished in 2025 with 110/110 cum laude.
+I grew up in Ecuador and moved to Portugal on my own to study computer and electronics engineering at the [Universidade de Leiria e Oeste](https://www.ulo.pt/en/). My bachelor's thesis there, a neural network that compresses images, was my first machine learning project. After that I worked at Cognizant in Lisbon as a reverse engineer. In 2022 I moved again, also on my own, this time to Italy for a master's in Artificial Intelligence Systems at the [University of Trento](https://www.unitn.it/en), which I finished in 2025 with 110/110 cum laude.
 
 My master's thesis used ultrasound images to help a robot arm hold a probe at the right angle for scanning the lungs. That work led to [a study presented to the Acoustical Society of America](https://doi.org/10.1121/10.0040273) and two talks at the International Lung Ultrasound Symposium, all in 2025 and with co-authors. The [papers page](/papers/) has the full list.
 

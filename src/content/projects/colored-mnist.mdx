@@ -7,6 +7,8 @@ links:
   - { label: Original notebook, url: 'https://github.com/reiinakano/invariant-risk-minimization' }
 ---
 
+import ColouredDigits from '../../components/demos/ColouredDigits.astro';
+
 ## The short version
 
 Colored MNIST is a well-known test from the paper [Invariant Risk Minimization](https://arxiv.org/abs/1907.02893). It takes black and white handwritten digits and paints them so that colour predicts the answer in training and misleads in the test.
@@ -27,6 +29,10 @@ Most of this code is not mine. It comes from a notebook by Reiichiro Nakano. I u
 | Test | 23,333 | 90% |
 
 A model that relies on colour does very well on the training sets and worse than guessing on the test. One that only uses the shape can reach 75% at most, because of the flipped labels.
+
+<ColouredDigits>
+  Forty digits from the test set of MNIST, by Yann LeCun, Corinna Cortes and Christopher Burges, painted with these rules. Crossed out means that the answer is wrong.
+</ColouredDigits>
 
 A helper function also halves the image size and drops the empty blue channel, as the original does.
 

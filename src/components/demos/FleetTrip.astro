@@ -1,0 +1,56 @@
+---
+// The arithmetic of the fleet program: 300 km on a full battery of 40 kWh, 20 or 35 cents per kWh.
+import Dial from './Dial.astro';
+---
+
+<figure class="demo fleet">
+  <Dial id="fleet-battery" label="Battery" min={0} max={100} value={80} show="80%" />
+  <Dial id="fleet-trip" label="Trip" min={1} max={300} value={180} show="180 km" />
+  <div class="battery" aria-hidden="true"><i class="after"></i><i class="used"></i><b></b></div>
+  <p class="say num" aria-live="polite"></p>
+  <dl class="num">
+    <div><dt>Full again, normal charging</dt><dd data-normal></dd></div>
+    <div><dt>Full again, fast charging</dt><dd data-fast></dd></div>
+  </dl>
+  <figcaption class="muted"><slot /></figcaption>
+</figure>
+
+<script>
+  import { demo } from '../../lib/demo';
+
+  demo('fleet', (figure, find) => {
+    const [battery, trip] = [...figure.querySelectorAll('input')] as [HTMLInputElement, HTMLInputElement];
+    const [FULL, KWH] = [300, 40];
+    const update = () => {
+      const [b, km] = [Number(battery.value), Number(trip.value)];
+      const need = (km / FULL) * 100;
+      const goes = need <= b;
+      const left = goes ? b - need : b;
+      const [first, second] = [...figure.querySelectorAll('output')];
+      first!.textContent = `${b}%`;
+      second!.textContent = `${km} km`;
+      figure.style.setProperty('--left', `${left}%`);
+      figure.style.setProperty('--used', `${goes ? need : 0}%`);
+      find('.say').textContent = !goes
+        ? `This car isn’t offered. It can drive ${Math.round((b / 100) * FULL)} km, and the trip needs ${Math.ceil(need)}%.`
+        : `The car can go and comes back with ${left.toFixed(1)}%. ${left < 25 ? 'That is under 25%, so it goes straight to charging.' : 'It stays available.'}`;
+      const cost = (price: number) => `€${(((100 - left) / 100) * KWH * price).toFixed(2)}`;
+      find('[data-normal]').textContent = cost(0.2);
+      find('[data-fast]').textContent = cost(0.35);
+    };
+    figure.addEventListener('input', update);
+    update();
+  });
+</script>
+
+<style>
+  .battery { position: relative; max-width: 34rem; height: 1.6rem; border: 1px solid var(--control); border-radius: 5px; overflow: hidden; }
+  .battery i { position: absolute; inset-block: 0; }
+  .after { left: 0; width: var(--left); background: var(--ink); }
+  .used { left: var(--left); width: var(--used); background: repeating-linear-gradient(135deg, var(--control) 0 2px, transparent 2px 7px); }
+  .battery b { position: absolute; inset: 0 auto 0 25%; width: 2px; background: var(--text); box-shadow: 0 0 0 1px var(--bg); }
+  .say { min-height: 3.2em; }
+  dl { display: flex; flex-wrap: wrap; gap: 0.5rem 2.5rem; }
+  dt { font-size: 0.88rem; color: var(--muted); }
+  dd { margin: 0; font-size: 1.3rem; }
+</style>

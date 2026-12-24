@@ -1,0 +1,14 @@
+---
+// A row of radio buttons for a figure. `name` has to be unique on the page.
+interface Props { name: string; legend: string; options: { value: string; label: string }[]; start?: string }
+const { name, legend, options, start = options[0]!.value } = Astro.props;
+---
+
+<fieldset class="choices">
+  <legend>{legend}</legend>
+  <div>
+    {options.map((o) => (
+      <label><input type="radio" name={name} value={o.value} checked={o.value === start} autocomplete="off" />{o.label}</label>
+    ))}
+  </div>
+</fieldset>

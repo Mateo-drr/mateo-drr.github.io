@@ -10,6 +10,8 @@ report:
 import Photos from '../../components/Photos.astro';
 import arm from '../../assets/projects/box-sorter-arm.jpg';
 import rejected from '../../assets/projects/box-sorter-rejected.jpg';
+import Sorter from '../../components/demos/Sorter.astro';
+import Bridge from '../../components/demos/Bridge.astro';
 
 ## The short version
 
@@ -34,6 +36,10 @@ Both programs began as a Grafcet, a chart that shows every step of the machine a
 
 If four large boxes arrive in a row, the machine refuses large ones until another size comes. A lamp blinks until someone presses START.
 
+<Sorter>
+  The sorting rule of the program, with a belt drawn for this page. Send four large boxes in a row, then a fifth.
+</Sorter>
+
 STOP pauses the belts, and the program carries on from the same step. Our first version had a bug here. The barrier's timer kept running, so the barrier could rise under a box. The emergency button resets everything, and the second belt is cleared before the machine starts again.
 
 It is a ladder program for a Siemens S7-1500, made in TIA Portal.
@@ -48,6 +54,10 @@ The bridge has two halves, a traffic light, a horn and one button. When the butt
 | 5 s | Red | Nothing moves yet |
 | 15 s | Red | The left half rises |
 | 18 s | Red | The right half follows |
+
+<Bridge>
+  The program with the times of the report. How long a half takes to rise isn't in it, so the six seconds here are a guess.
+</Bridge>
 
 The light stays red and the horn keeps beeping until the bridge is down again. After every 5,000 movements, the horn sounds for 20 seconds as a reminder to do maintenance.
 

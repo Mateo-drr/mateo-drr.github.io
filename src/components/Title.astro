@@ -1,8 +1,6 @@
 ---
-// The top of every page except the home page: its title above a strip of the floor.
+// The top of every page except the home page: its title, over the sky of the city.
 // `asWritten` keeps the case of names such as torch-omni-tool. The slot is for a short introduction.
-import Floor from './Floor.astro';
-
 interface Props { title: string; asWritten?: boolean }
 const { title, asWritten = false } = Astro.props;
 ---
@@ -12,7 +10,6 @@ const { title, asWritten = false } = Astro.props;
     <h1 class:list={{ caps: !asWritten }}>{title}</h1>
     <slot />
   </div>
-  <Floor still />
 </header>
 
 <style>

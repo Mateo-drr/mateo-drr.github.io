@@ -7,6 +7,9 @@ links:
   - { label: Code, url: 'https://github.com/Mateo-drr/FilteredP-ICA' }
 ---
 
+import Curves from '../../components/demos/Curves.astro';
+import spectra from '../../data/song-spectra.json';
+
 ## The short version
 
 Independent component analysis (ICA) can pull mixed sounds apart, but it needs at least as many recordings as there are sources. A stereo song has two recordings and many instruments. Zhengji Li and I tried to get around that by adding filtered copies of the song as extra recordings.
@@ -20,6 +23,20 @@ It gives twelve tracks that differ mostly in how high or low they sound. That is
 3. **Filters.** Those peaks decide where to cut each of the two into bass, mid and high.
 4. **ICA.** For each band, the two filtered channels and the two original ones go in as four recordings, and four components come out.
 5. **Sorting.** ICA returns its components in no fixed order, so they are sorted by how widely their sound is spread over the frequencies.
+
+<Curves
+  name="song" x={[0, 3000]} xTicks={[0, 1000, 2000, 3000]} xName="Frequency" yName="strength" xUnit=" Hz" digits={[0, 2]} start={500} area
+  groups={[
+    { id: 'band', legend: 'Band', options: [{ value: '0', label: 'Bass' }, { value: '1', label: 'Mid' }, { value: '2', label: 'High' }] },
+    { id: 'part', legend: 'Component', options: [1, 2, 3, 4].map((n, i) => ({ value: String(i), label: String(n) })) },
+  ]}
+  views={Object.fromEntries(spectra.tracks.map((track, i) => [`${Math.floor(i / 4)}-${i % 4}`, {
+    y: [0, 1], yTicks: [0, 0.5, 1],
+    lines: [{ name: 'Strength', points: track.map((v, k) => [k * spectra.step, v]).filter(([x]) => x <= 3000) }],
+  }]))}
+>
+  The twelve tracks of the recorded run, read from the plots in the notebook. Each is drawn relative to its own loudest frequency. The bands overlap a lot, and so do the components.
+</Curves>
 
 A song can also be cut into parts that are processed one by one. Parts whose main frequencies are far from the rest are treated as mistakes and replaced with a very quiet copy of the song.
 

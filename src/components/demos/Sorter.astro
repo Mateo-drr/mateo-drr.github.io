@@ -1,0 +1,82 @@
+---
+// The sorting rules of the box machine: three chutes, and no more large boxes after four in a row.
+const sizes = [{ id: 'small', name: 'Small', side: 22 }, { id: 'medium', name: 'Medium', side: 34 }, { id: 'large', name: 'Large', side: 46 }];
+---
+
+<figure class="demo sorter">
+  <div class="line">
+    <span>Send a box</span>
+    <p class="acts">{sizes.map((s) => <button class="act" type="button" data-size={s.id}>{s.name}</button>)}</p>
+  </div>
+  <ol class="belt" aria-label="Boxes on the way"></ol>
+  <dl class="num">
+    {sizes.map((s) => <div data-chute={s.id}><dt><i style={`--side: ${s.side}px`} />{s.name}</dt><dd>0</dd></div>)}
+    <div data-chute="end"><dt>Off the end</dt><dd>0</dd></div>
+  </dl>
+  <p class="say" aria-live="polite">Four sensors measure each box: one sees a small box, three a medium one, all four a large one.</p>
+  <p class="acts"><button class="act" type="button" data-start hidden>START</button></p>
+  <figcaption class="muted"><slot /></figcaption>
+</figure>
+
+<script>
+  import { demo } from '../../lib/demo';
+
+  demo('sorter', (figure, find) => {
+    const seen = { small: 1, medium: 3, large: 4 };
+    const counts: Record<string, number> = { small: 0, medium: 0, large: 0, end: 0 };
+    let row = 0; // large boxes in a row
+    let blinking = false;
+
+    figure.addEventListener('click', (event) => {
+      const button = (event.target as Element).closest<HTMLButtonElement>('button');
+      if (!button) return;
+      if (button.hasAttribute('data-start')) {
+        blinking = false;
+        button.hidden = true;
+        find('.say').textContent = 'The lamp stops. Large boxes are still refused until another size comes.';
+        return;
+      }
+      const size = button.dataset['size'] as keyof typeof seen;
+      const full = size === 'large' && row >= 4;
+      if (size !== 'large') [row, blinking] = [0, false];
+      else if (!full) row++;
+      const chute = full ? 'end' : size;
+      counts[chute]!++;
+      find(`[data-chute="${chute}"] dd`).textContent = String(counts[chute]);
+      if (size === 'large' && row === 4 && !full) blinking = true;
+      find('[data-start]').hidden = !blinking;
+      const sensors = `${seen[size]} of 4 sensors: ${size}.`;
+      find('.say').textContent = full
+        ? `${sensors} Refused, so the arms stay folded and it runs off the end.`
+        : `${sensors} An arm sends it down its chute.${blinking ? ' That was the fourth large one in a row. The lamp blinks.' : ''}`;
+      for (const other of figure.querySelectorAll('[data-chute]')) other.classList.toggle('now', (other as HTMLElement).dataset['chute'] === chute);
+      const box = document.createElement('li');
+      box.className = `${size}${full ? ' refused' : ''}`;
+      box.setAttribute('aria-label', `${size}${full ? ', refused' : ''}`);
+      find('.belt').prepend(box);
+      while (find('.belt').childElementCount > 9) find('.belt').lastElementChild!.remove();
+    });
+  });
+</script>
+
+<style>
+  .line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+  .belt { list-style: none; margin: 0; padding: 0 0.6rem; max-width: 38rem; height: 58px; display: flex; align-items: end; gap: 0.6rem; border-bottom: 5px solid var(--control); overflow: hidden; }
+  .belt :global(li) { flex: none; margin: 0; background: var(--ink-soft); border: 2px solid var(--ink); border-radius: 3px; }
+  .belt :global(.small) { width: 22px; height: 22px; }
+  .belt :global(.medium) { width: 34px; height: 34px; }
+  .belt :global(.large) { width: 46px; height: 46px; }
+  .belt :global(.refused) { border-color: var(--no); border-style: dashed; background: none; }
+  dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; max-width: 38rem; }
+  dl div { padding: 0.55rem 0.8rem; border: 1px solid var(--line); border-radius: calc(var(--radius) * 0.5); }
+  dl :global(.now) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  dt { font-size: 0.88rem; color: var(--muted); }
+  dt i { display: none; }
+  dd { margin: 0; font-size: 1.3rem; }
+  .say { min-height: 3.2em; }
+  @container (max-width: 28rem) { dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (prefers-reduced-motion: no-preference) {
+    .belt :global(li) { transition: translate 0.35s, opacity 0.35s; }
+    @starting-style { .belt :global(li) { translate: -2rem 0; opacity: 0; } }
+  }
+</style>

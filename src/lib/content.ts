@@ -11,6 +11,9 @@ export const getProjects = () => getCollection('projects', visible);
 export const getNotes = async () =>
   (await getCollection('notes', visible)).sort((a, b) => +b.data.date - +a.data.date);
 
+/** The menu link and the feed wait for the first published note, also in `npm run dev`. */
+export const hasNotes = async () => (await getCollection('notes', (note) => !note.data.draft)).length > 0;
+
 export const getPages = async () =>
   (await getCollection('pages', visible)).sort((a, b) => a.data.order - b.data.order);
 
@@ -24,11 +27,15 @@ export function reportLinks(reports: Record<string, string> = {}): { label: stri
   });
 }
 
+/** Projects with this `status` get a tag, on their own page and in every list. */
+export const inDevelopment = 'In development';
+
 export interface Work {
   id: string | undefined;
   title: string;
   line: string;
   page?: string;
+  tag?: string | undefined;
   links: { label: string; url: string }[];
 }
 
@@ -45,7 +52,8 @@ export async function getWork(): Promise<{ title: string; projects: Work[]; cour
         `\n\nsrc/data/projects.ts lists the page "${project.page}", but there is no published src/content/projects/${project.page}.mdx\n`,
       );
     }
-    return { id: page.id, title: page.data.title, line: page.data.summary, page: `/projects/${page.id}/`, links: [] };
+    const tag = page.data.status === inDevelopment ? inDevelopment : undefined;
+    return { id: page.id, title: page.data.title, line: page.data.summary, page: `/projects/${page.id}/`, tag, links: [] };
   };
   return groups.map(({ title, projects = [], coursework = [] }) => ({
     title, projects: projects.map(fill), coursework: coursework.map(fill),
@@ -65,7 +73,7 @@ export async function getNav(): Promise<{ label: string; href: string }[]> {
   const items = {
     projects: async () => [{ label: 'Projects', href: '/projects/' }],
     papers: async () => [{ label: 'Papers', href: '/papers/' }],
-    notes: async () => ((await getNotes()).length ? [{ label: 'Notes', href: '/notes/' }] : []),
+    notes: async () => ((await hasNotes()) ? [{ label: 'Notes', href: '/notes/' }] : []),
     pages: async () => (await getPages()).map((p) => ({ label: p.data.title, href: `/${p.id}/` })),
   };
   return (await Promise.all(site.nav.map((name) => items[name]()))).flat();

@@ -9,12 +9,17 @@ links:
 
 import Photos from '../../components/Photos.astro';
 import sprites from '../../assets/projects/fpga-sprites.png';
+import Game from '../../components/demos/Game.astro';
 
 ## The short version
 
 You walk around a walled room and shoot the enemies that chase you. There are three levels, with one, two and three enemies. There is no processor and no program: the game is a circuit that works out the colour of every pixel while the monitor draws it.
 
 It is played with the four buttons and a switch on the board, or with the arrow keys and space bar of a PS/2 keyboard.
+
+<Game>
+  Rebuilt from the VHDL for this page, with the same room, speeds, sprites and starting places. The original runs on the board.
+</Game>
 
 ## Where it started
 

@@ -7,11 +7,19 @@ links:
   - { label: Code, url: 'https://github.com/Mateo-drr/FreeRTOSGrenhouse' }
 ---
 
+import Videos from '../../components/Videos.astro';
+import Greenhouse from '../../components/demos/Greenhouse.astro';
+import together from '../../assets/projects/greenhouse-video.jpg';
+
 ## The short version
 
 The controller measures temperature, humidity and light every four seconds, shows them on a small screen and reacts to them. A phone can read the values over Bluetooth or take over by hand. The matching app is the [greenhouse app](/projects/greenhouse-app/).
 
 It is a model: a servo stands in for the window, and LEDs for the heating and the watering.
+
+<Videos videos={[{ id: 'WT9ojvMCGUo', title: 'The controller and the app together', about: '3 minutes 27 seconds, January 2021', frame: together }]}>
+  Our video for the course, with short texts in Portuguese. It opens on YouTube.
+</Videos>
 
 ## Tasks
 
@@ -38,6 +46,10 @@ The servo moves one step every 15 milliseconds. Because it is a task of its own,
 | Below 20 °C | Heating on |
 | Humidity below 50% and light below 400 | Watering on |
 | Humidity above 75% or light above 400 | Watering off |
+
+<Greenhouse>
+  These rules, running here. Warm it up past 29 °C and cool it down again slowly: the window waits for 28 °C before it closes.
+</Greenhouse>
 
 The gaps between the rules keep things from switching on and off all the time. Watering waits for low light, like at dawn. From the phone, `t`, `h` and `l` ask for a value, `m` switches to manual, and commands such as `ron` and `roff` then work the watering.
 

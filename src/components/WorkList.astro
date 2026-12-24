@@ -7,9 +7,12 @@ const { projects, compact = false } = Astro.props;
 ---
 
 <ul class:list={{ compact }}>
-  {projects.map(({ title, line, page, links }) => (
+  {projects.map(({ title, line, page, tag, links }) => (
     <li>
-      <h3>{page ? <a href={page}>{title}</a> : title}</h3>
+      <div class="name">
+        <h3>{page ? <a href={page}>{title}</a> : title}</h3>
+        {tag && <span class="tag">{tag}</span>}
+      </div>
       <p>
         {line}{links.map((link) => <>{' '}<a href={link.url} aria-label={`${link.label}, ${title}`}>{link.label}</a></>)}
       </p>
@@ -20,6 +23,7 @@ const { projects, compact = false } = Astro.props;
 <style>
   ul { list-style: none; padding: 0; display: grid; gap: 1.9rem; max-width: 36rem; }
   li { display: grid; gap: 0.3rem; align-content: start; }
+  .name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.7rem; }
   p { color: var(--muted); }
   p a { white-space: nowrap; }
   p a:not(:last-child) { margin-right: 0.6em; }

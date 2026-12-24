@@ -1,12 +1,14 @@
 ---
 title: Cryp-Tor
 summary: A small GPT that reads daily prices one digit at a time and writes the next one.
-status: In progress
+status: In development
 started: 2024-03-17
 links:
   - { label: Code, url: 'https://github.com/Mateo-drr/Cryp-Tor/tree/digit-transformer' }
 linksNote: This page is about the branch digit-transformer. The branch main holds the models from before it.
 ---
+
+import DigitCredit from '../../components/demos/DigitCredit.astro';
 
 ## The short version
 
@@ -30,6 +32,10 @@ gaussian_matrix = torch.exp(-(distances**2) / (2 * config.sigma**2))
 gaussian_matrix = gaussian_matrix / gaussian_matrix.sum(dim=1, keepdim=True)
 soft_labels[digit_mask, :10] = gaussian_matrix[target[digit_mask]]
 ```
+
+<DigitCredit>
+  The code above with a width of 1, the value in the repository.
+</DigitCredit>
 
 The first characters of a price also count up to four times more than the last ones, because they decide how large it is.
 

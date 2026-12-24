@@ -5,13 +5,19 @@ status: Bachelor’s coursework, January 2020, with Juan Diego Sánchez
 report: Report in Portuguese
 ---
 
+import LapTrack from '../../components/demos/LapTrack.astro';
+
 ## The short version
 
-The robotics club at our polytechnic has a track to test a self-driving car. This device counts the laps, times each one and works out the speed. We wrote it in C for a PIC18F45K22 microcontroller and built the circuit in the Proteus simulator, where push buttons stand in for the sensors on the track.
+The robotics club at our university has a track to test a self-driving car. This device counts the laps, times each one and works out the speed. We wrote it in C for a PIC18F45K22 microcontroller and built the circuit in the Proteus simulator, where push buttons stand in for the sensors on the track.
 
 ## Counting a lap
 
 Two sensors stand 45 cm apart. A lap counts when the car reaches the first one, but only if it has passed the second one since the last time. Rolling back and forth over one sensor adds nothing. The time between the two gives the speed.
+
+<LapTrack>
+  The counting rule on a drawn track. The sensors aren't to scale.
+</LapTrack>
 
 Each sensor interrupts whatever the program is doing, so a pass isn't missed while the screen is being updated. The clock counts in steps of 64 microseconds.
 

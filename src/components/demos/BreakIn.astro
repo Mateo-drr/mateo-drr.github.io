@@ -1,0 +1,93 @@
+---
+// The way of an alarm through the system, with the waiting times of the real one.
+const stops = [
+  { id: 'pic', name: 'PIC', text: 'Watches the inputs' },
+  { id: 'node', name: 'Node-RED', text: 'Asks the PIC every 2 seconds' },
+  { id: 'mail', name: 'Email', text: 'Sent through IFTTT' },
+  { id: 'esp', name: 'ESP32', text: 'Checks for messages every 2 seconds' },
+];
+---
+
+<figure class="demo breakin">
+  <p class="acts">
+    <button class="act" type="button" data-arm aria-pressed="false">Alarm armed</button>
+    <button class="act" type="button" data-input="door">Open the door</button>
+    <button class="act" type="button" data-input="window">Open the window</button>
+    <button class="act" type="button" data-input="motion">Walk past the sensor</button>
+  </p>
+  <ol>
+    {stops.map((s) => <li data-stop={s.id}><b>{s.name}</b><span>{s.text}</span></li>)}
+  </ol>
+  <p class="say num" aria-live="polite">The system is off. Nothing you do now is remembered.</p>
+  <figcaption class="muted"><slot /></figcaption>
+</figure>
+
+<script>
+  import { demo } from '../../lib/demo';
+
+  demo('breakin', (figure, find) => {
+    const arm = find('[data-arm]');
+    const idle = Object.fromEntries([...figure.querySelectorAll<HTMLElement>('[data-stop]')].map((el) => [el.dataset['stop']!, el.querySelector('span')!.textContent!]));
+    const names = { door: 'the door', window: 'the window', motion: 'the motion sensor' };
+    let armed = false;
+    let cause: keyof typeof names | null = null;
+    let timers: number[] = [];
+
+    const light = (id: string, text: string) => {
+      const el = find(`[data-stop="${id}"]`);
+      el.classList.add('on');
+      el.querySelector('span')!.textContent = text;
+    };
+    const clear = () => {
+      timers.forEach(clearTimeout);
+      timers = [];
+      cause = null;
+      for (const [id, text] of Object.entries(idle)) {
+        const el = find(`[data-stop="${id}"]`);
+        el.classList.remove('on');
+        el.querySelector('span')!.textContent = text;
+      }
+    };
+    arm.addEventListener('click', () => {
+      armed = !armed;
+      clear();
+      arm.setAttribute('aria-pressed', String(armed));
+      if (armed) light('esp', '“Ativo”');
+      find('.say').textContent = armed ? 'The system is armed. Now break in.' : 'The system is off, and everything it remembered is cleared.';
+    });
+    figure.addEventListener('click', (event) => {
+      const input = (event.target as HTMLElement).closest<HTMLElement>('[data-input]')?.dataset['input'] as keyof typeof names | undefined;
+      if (!input) return;
+      const say = find('.say');
+      if (!armed) return void (say.textContent = 'The PIC sees it, but the system is off, so nothing happens.');
+      if (cause) return void (say.textContent = `The alarm is on already, because of ${names[cause]}. It stays on until someone turns it off.`);
+      cause = input;
+      light('pic', `Remembers ${names[input]}`);
+      say.textContent = 'The PIC turns the alarm on at once. Node-RED doesn’t know yet.';
+      const poll = Math.random() * 2; // until the next question
+      const loop = Math.random() * 2; // until the ESP32 looks again
+      timers.push(
+        window.setTimeout(() => {
+          light('node', 'Finds the alarm on');
+          light('mail', 'On its way');
+          say.textContent = `After ${poll.toFixed(1)} s, Node-RED asks and finds out. It sends the email and tells the ESP32.`;
+        }, poll * 1000),
+        window.setTimeout(() => {
+          light('esp', '“INTRUSO”');
+          say.textContent = `After ${(poll + loop).toFixed(1)} s, the screen says “INTRUSO”. The slowest case is about 4 s.`;
+        }, (poll + loop) * 1000 + 300),
+      );
+    });
+  });
+</script>
+
+<style>
+  ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; max-width: 44rem; }
+  li { margin: 0; padding: 0.7rem 0.9rem; border: 1px solid var(--line); border-radius: calc(var(--radius) * 0.5); min-height: 6.4rem; }
+  li b { display: block; }
+  li span { font-size: 0.9rem; line-height: 1.35; display: block; color: var(--muted); }
+  li:global(.on) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: var(--ink-soft); }
+  li:global(.on) span { color: var(--text); }
+  .say { min-height: 3.2em; }
+  @container (max-width: 36rem) { ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

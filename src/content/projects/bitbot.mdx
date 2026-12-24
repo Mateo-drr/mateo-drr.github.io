@@ -5,6 +5,9 @@ status: Master’s coursework, February 2024
 report: Report
 ---
 
+import Chat from '../../components/demos/Chat.astro';
+import Bars from '../../components/demos/Bars.astro';
+
 ## The short version
 
 Bitbot answers questions like “what is the price change of Bitcoin in 24 hours?” with live numbers from [CoinMarketCap](https://coinmarketcap.com). It works in a terminal and through Alexa.
@@ -40,6 +43,71 @@ Bitbot  Current price of BTC is 43053.88 USD.
         You wanted to know the price change of ADA...
 ```
 
+<Chat name="bitbot" bot="Bitbot" person="Person" talks={[
+  { label: 'As planned', lines: [
+    '> I’m tired',
+    'Haha, good one! Now give me an inquiry about crypto',
+    '> Give me the price of ADA',
+    'Current price of ADA is 0.5 USD.',
+    '> What is price change',
+    'To measure percentage change in the crypto world, you compare (…)',
+    '> Ok then what is the price change of DOT',
+    'So, I just need a window of time you’re interested in',
+    '> What window',
+    'I’ve got details for the 1-hour, 24-hour, 7-day, and 30-day time frames. Um.. I just need to know the timeframe you’re curious about.',
+    '> Ahhh thirty days',
+    'Let me find that for you... The price change of DOT in the last 30 days is -5.49%.',
+    '> Rank three coins',
+    'The ranking stage is set! Tell me the criterion, and we’ll get started.',
+    '> Volume change',
+    'Previously you used the 30 d timeframe, do you want to use it here again?',
+    '> No',
+    'Now, let me know the timeframe you have in mind.',
+    '> Twenty four hours',
+    '1 0 0 1 0 0 1 collecting information... The rankings based on volume 24h are: Tether USDt with 47.2%, Bitcoin with 22.46%, Ethereum with 65.72%. Have more queries on your mind? Ask me!',
+  ] },
+  { label: 'Tester H', lines: [
+    '> What is crypto?',
+    'In simple terms, crypto, short for cryptocurrency, is a type of digital (…)',
+    '> Okey, and what are the benefits that I can have if I use it?',
+    'It seems I’m not equipped to handle that request. However, if you’re interested in cryptocurrency prices (…) go ahead and ask for assistance!',
+    '> Then tell me the prices of crypto?',
+    'Info on the way, but first, a ticker like BTC or ETH. What’s your pick?',
+    '> BTC. Please',
+    'Sorry I didn’t get that. Can you rephrase?',
+    '> Tell me the prices of BTC. Please',
+    'Current price of BTC is 42763.62 USD.',
+    '> And can you tell me the prices of ETH, I want to compare them',
+    'Unfortunately, I can’t handle that request. But if you’re curious about cryptocurrency prices, (…)',
+    '> Tell me the prices of ETH',
+    'Current price of ETH is 2300.78 USD. Would you also like to know the current price of BTC?',
+    '> Yes. Please',
+    'Current price of BTC is 42759.37 USD. What else can I help you with?',
+  ] },
+  { label: 'Tester E', lines: [
+    '> Nevermind, what is the trading volume?',
+    'In cryptocurrency trading, volume is the total quantity of coins traded within a specific timeframe, typically the last 24 hours. It is a critical (…)',
+    '> Where can I buy BTC?',
+    'Setting up for coin availability check. What’s the count? Max 10, just FYI. I’m asking this cause you can buy coins on exchanges.',
+    '> What do you mean by “count”?',
+    'Sorry, can you repeat that please?',
+    '> Ok max 3',
+    'Ok, now let’s see... BTC is available in the following exchanges: Binance, BlueBit and BitVenus. Let me know if you’ve got another request.',
+    '> What is its trading volume?',
+    'I’m sorry, I didn’t quite understand that. Could you rephrase?',
+    '> What is the trading volume of the coin?',
+    'Volume in cryptocurrency refers to the total amount of coins traded over a window of time. It represents the combined (…)',
+    '> No what is the trading volume of BTC',
+    'The volume change of BTC in the last 24 hours is 17.54%. Would you also like to know the volume change of LUNC?',
+    '> No',
+    'Ok then, let me know if I can help you with anything else',
+    '> Should I buy Dogecoin?',
+    'Unfortunately, I can’t handle that request. But if you’re curious about cryptocurrency prices, coin details, (…)',
+  ] },
+]}>
+  Conversations from the report. The first shows how it should go, and the other two are from the final test, with their misunderstandings. (…) marks where the report shortens an answer.
+</Chat>
+
 ## Training
 
 I wrote example sentences by hand and used ChatGPT to make variations, which I then checked and corrected. That gave 1,166 sentences for 45 kinds of request, along with 25 example conversations and 75 rules.
@@ -60,6 +128,21 @@ The gap means it needs more examples. Some of the mistakes do no harm, because s
 Four people tried a first version and scored it on eight points, such as how well it understood them and how it handled mistakes. The average was 5.8. They got stuck, or didn't know what they could ask.
 
 I added the sentences it had misunderstood to the training data, and taught it to explain what it can't do. The same four and four new people then gave it 7.1.
+
+<Bars name="scores" legend="Scores" groups={[
+  { label: 'Both versions', max: 10, digits: 1, keys: ['First version, 4 people', 'Final version, 8 people'], text: 'Average score for each of the eight points, out of 10.', items: [
+    { label: 'Slot filling', values: [6, 7] },
+    { label: 'Coherent answers', values: [6.5, 8.31] },
+    { label: 'Sounding human', values: [5.38, 6.88] },
+    { label: 'Knowing what is asked', values: [6.63, 8.06] },
+    { label: 'Handling ambiguity', values: [5, 6.44] },
+    { label: 'Handling mistakes', values: [6.5, 7.56] },
+    { label: 'Interactivity', values: [4, 5.19] },
+    { label: 'Next to other chatbots', values: [6.5, 7.25] },
+  ] },
+]}>
+  Averages of the scores in the report.
+</Bars>
 
 ## Limits
 

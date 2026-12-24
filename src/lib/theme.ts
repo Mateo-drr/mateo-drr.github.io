@@ -12,7 +12,7 @@ type Tokens = Record<
 // "yes" and "no" keep the same colours in every palette, so the figures always read the same.
 // Both pairs were checked for colour blindness; their marks also differ in shape.
 function tokens(p: Palette, mode: 'light' | 'dark'): Tokens {
-  const { c, h } = toOklch(p.light);
+  const { l, c, h } = toOklch(p.light);
   // The room is the same blue-black (or blue-white) whatever the light. Only the light changes.
   const grey = (l: number, k: number) => oklch(l, k, 238);
   return mode === 'dark'
@@ -20,7 +20,8 @@ function tokens(p: Palette, mode: 'light' | 'dark'): Tokens {
         bg: grey(0.145, 0.014), surface: grey(0.19, 0.018), sunken: grey(0.2, 0.02),
         line: grey(0.31, 0.03), control: grey(0.58, 0.03),
         text: grey(0.94, 0.012), muted: grey(0.73, 0.025),
-        ink: p.light, 'on-ink': grey(0.145, 0.014), 'ink-soft': grey(0.27, 0.04),
+        // Text needs more light than the city does, so a deep colour is lifted for it.
+        ink: l < 0.71 ? oklch(0.71, c, h) : p.light, 'on-ink': grey(0.145, 0.014), 'ink-soft': grey(0.27, 0.04),
         yes: '#5b8dff', no: '#f0743c', glow: p.light,
       }
     : {

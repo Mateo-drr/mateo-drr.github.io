@@ -1,0 +1,55 @@
+---
+// The city behind every page. It stays in place while the page moves over it, and nothing in it moves.
+// The home page shows it clearly. On other pages it is `soft`: out of focus and dimmer, behind the text.
+//
+// There is one picture for each colour of light, and it only says how much of that light there is (see
+// tools/city.cpp). The haze is always cyan. The roads and most buildings are in the palette the visitor
+// chose, and the other buildings are shared out between all four.
+interface Props { soft: boolean }
+const { soft } = Astro.props;
+
+// From the bottom to the top: the pictures are made to be stacked in this order. `chosen` has no palette of
+// its own, so it takes the one of the page. The others are ids from `palettes` in site.config.ts.
+const colours = ['cyan', 'chosen', 'orange', 'red', 'white'];
+const files = import.meta.glob<string>('../assets/city/*.avif', { query: '?url', import: 'default', eager: true });
+const layers = colours.map((colour) => ({
+  palette: colour === 'chosen' ? undefined : colour,
+  wide: files[`../assets/city/wide-${colour}.avif`]!,
+  tall: files[`../assets/city/tall-${colour}.avif`]!,
+}));
+---
+
+{layers.map(({ wide, tall }) => (
+  <>
+    <link rel="preload" as="image" type="image/avif" href={wide} media="(min-aspect-ratio: 4/5)" crossorigin />
+    <link rel="preload" as="image" type="image/avif" href={tall} media="(max-aspect-ratio: 799/1000)" crossorigin />
+  </>
+))}
+<div class:list={['city', { soft }]} aria-hidden="true">
+  {layers.map(({ palette, wide, tall }) => <div data-palette={palette} style={`--wide:url(${wide});--tall:url(${tall})`} />)}
+</div>
+
+<style>
+  .city { display: none; }
+  /* Without this kind of mask the light would fill the whole window, so then there is no city. */
+  @supports (mask-mode: luminance) {
+    .city {
+      --beyond: 0px;
+      display: block; position: fixed; z-index: -1; inset: calc(-1 * var(--beyond)) calc(-1 * var(--beyond)) auto;
+      /* `lvh`: the bars of a phone's browser come and go without resizing the city. The other two keep the
+         skyline below the name: in short windows, and on narrow ones, where the text needs more lines. */
+      height: calc(max(100lvh, 50rem, 120rem - 300vw) + 2 * var(--beyond));
+      pointer-events: none;
+    }
+    .city div {
+      position: absolute; inset: 0;
+      background: light-dark(color-mix(in srgb, var(--glow) 75%, transparent), color-mix(in srgb, var(--glow) 86%, transparent));
+      mask: var(--tall) 50% 50% / cover no-repeat; mask-mode: luminance;
+    }
+    @media (min-aspect-ratio: 4/5) { .city div { mask-image: var(--wide); mask-position: 62% 50%; } }
+    /* As dim as it is under the veil of the home page. It reaches beyond the window, so that the blur
+       doesn't fade out at the edges. */
+    .soft { --beyond: 1.5rem; filter: blur(9px); opacity: 0.5; }
+  }
+  @media print, (forced-colors: active) { .city { display: none; } }
+</style>

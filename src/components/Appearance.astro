@@ -65,15 +65,27 @@ const groups = [
 <style>
   button { font: inherit; cursor: pointer; background: none; border: 0; padding: 0.4rem 0; }
   .open { color: inherit; }
+  .reset, #appearance legend { color: var(--text); }
   .open:hover, .reset:hover { text-decoration: underline; text-underline-offset: 0.2em; }
-  .reset { color: var(--ink); }
   .end { display: flex; justify-content: space-between; }
   #appearance {
     position: fixed; inset: auto max(var(--gutter), calc((100vw - var(--page)) / 2)) 6.75rem auto;
     width: min(24rem, calc(100vw - 2 * var(--gutter))); max-height: calc(100dvh - 8rem); overflow-y: auto;
     margin: 0; padding: 1.5rem;
-    color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: calc(var(--radius) * 0.75);
+    color: var(--text); background: var(--surface); border: 1px solid var(--line);
+    border-radius: min(var(--radius) * 2.5, 1.5rem);
     box-shadow: 0 1rem 3rem rgb(0 0 0 / 0.22);
+  }
+  /* Frosted: what is behind it shows as soft colour. The blur is stronger than the veil's, because text and
+     photos pass behind it. At 70%, text in `--text` can be read over any of them; `--muted` can't. */
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    @media not (prefers-reduced-transparency: reduce) {
+      #appearance {
+        background: color-mix(in srgb, var(--surface) 70%, transparent);
+        -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+      }
+      #appearance label:not(:hover, :has(:checked)) { background: color-mix(in srgb, var(--surface) 45%, transparent); }
+    }
   }
   form { display: grid; gap: 1.25rem; }
   .swatch {

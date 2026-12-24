@@ -1,0 +1,79 @@
+---
+// The 400 stops of Trento with three sets of lines over them.
+import data from '../../data/bus-plans.json';
+import Choices from './Choices.astro';
+import Dial from './Dial.astro';
+
+const [w, h] = data.size as [number, number];
+const plans = [
+  { value: 'ants', label: 'Best ant plan' },
+  { value: 'random', label: 'More random ants' },
+  { value: 'real', label: 'Existing lines' },
+];
+---
+
+<figure class="demo bus-map">
+  <Choices name="bus-plan" legend="Lines" options={plans} />
+  <Dial id="bus-line" label="Show" min={0} max={21} value={0} show="all lines" />
+  <p class="say num" aria-live="polite"></p>
+  <svg viewBox={`-30 -30 ${w + 60} ${h + 60}`} role="img" aria-label="Map of the bus stops of Trento, joined by the chosen lines">
+    <path class="lines" />
+    <path class="one" />
+    <path class="stops" d={data.stops.map(([x, y]) => `M${x} ${y}h0`).join('')} />
+    <g class="scale"><path d={`M20 ${h - 10}h200`} /><text x="20" y={h - 30}>2 km</text></g>
+  </svg>
+  <figcaption class="muted"><slot /></figcaption>
+</figure>
+
+<script>
+  import data from '../../data/bus-plans.json';
+  import { chosen, demo } from '../../lib/demo';
+
+  const stops = data.stops as [number, number][];
+  type Plan = keyof typeof data.plans;
+  const lines: Record<Plan, { name: string; path: number[] }[]> = {
+    // The first entry of a saved plan is the line that collects what is left, so it goes last.
+    ants: named(data.plans.ants),
+    random: named(data.plans.random),
+    real: data.plans.real.map((path, i) => ({ name: `Line ${data.realNames[i]}`, path })),
+  };
+  function named(plan: number[][]) {
+    return [...plan.slice(1), plan[0]!].map((path, i, all) => ({ name: i === all.length - 1 ? 'The final line' : `Line ${i + 1}`, path }));
+  }
+  const draw = (path: number[]) => path.map((s, i) => `${i ? 'L' : 'M'}${stops[s]![0]} ${stops[s]![1]}`).join('');
+  const length = (path: number[]) =>
+    path.slice(1).reduce((sum, s, i) => sum + Math.hypot(stops[s]![0] - stops[path[i]!]![0], stops[s]![1] - stops[path[i]!]![1]) / 100, 0);
+
+  demo('bus-map', (figure, find) => {
+    const dial = find<HTMLInputElement>('#bus-line');
+    const update = (event?: Event) => {
+      const plan = lines[chosen(figure, 'plan') as Plan];
+      if ((event?.target as HTMLInputElement | undefined)?.type === 'radio') dial.value = '0';
+      dial.max = String(plan.length);
+      const n = Number(dial.value);
+      const one = plan[n - 1];
+      const picked = one ? [one] : plan;
+      const km = picked.reduce((sum, l) => sum + length(l.path), 0);
+      const hops = picked.reduce((sum, l) => sum + l.path.length - 1, 0);
+      find('.lines').setAttribute('d', plan.map((l) => draw(l.path)).join(''));
+      find('.lines').classList.toggle('back', !!one);
+      find('.one').setAttribute('d', one ? draw(one.path) : '');
+      find('output').textContent = one ? `${n} of ${plan.length}` : 'all lines';
+      find('.say').textContent = `${one ? one.name : `${plan.length} lines`}: ${km < 100 ? km.toFixed(1) : Math.round(km)} km, ${(km / hops).toFixed(2)} km from one stop to the next.`;
+    };
+    figure.addEventListener('input', update);
+    update();
+  });
+</script>
+
+<style>
+  svg { max-width: 34rem; max-height: 80vh; }
+  path { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+  .lines { stroke: var(--ink); stroke-width: 1; opacity: 0.55; }
+  .lines.back { stroke: var(--control); opacity: 0.25; }
+  .one { stroke: var(--ink); stroke-width: 2.5; }
+  .stops { stroke: var(--text); stroke-width: 4; }
+  .scale path { stroke: var(--muted); stroke-width: 2; }
+  .scale text { font-size: 34px !important; }
+  @container (max-width: 26rem) { .scale text { font-size: 48px !important; } }
+</style>

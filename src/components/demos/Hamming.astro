@@ -1,0 +1,98 @@
+---
+// The Hamming (7,4) code of the script, one group of seven bits. The rows are those of MATLAB's hammgen(3).
+const names = ['Check 1', 'Check 2', 'Check 3', 'Data 1', 'Data 2', 'Data 3', 'Data 4'];
+---
+
+<figure class="demo hamming">
+  <div class="row">
+    <p>Choose four bits of data</p>
+    <div class="bits" data-data>{[1, 0, 1, 1].map((b, i) => <button type="button" aria-label={`Data bit ${i + 1}: ${b}`} data-bit={b}>{b}</button>)}</div>
+  </div>
+  <div class="row">
+    <p>Sent with three check bits. <span class="muted">Press any of them to damage it on the way.</span></p>
+    <div class="bits" data-sent>{names.map((n) => <button type="button" aria-label={n} data-bit="0">0</button>)}</div>
+  </div>
+  <div class="row">
+    <p>After the repair</p>
+    <div class="bits" data-fixed>{names.map(() => <span data-bit="0">0</span>)}</div>
+  </div>
+  <p class="say" aria-live="polite"></p>
+  <figcaption class="muted"><slot /></figcaption>
+</figure>
+
+<script>
+  import { demo } from '../../lib/demo';
+
+  // Which data bits each check bit adds up.
+  const checks = [[0, 2, 3], [0, 1, 2], [1, 2, 3]];
+  const names = ['check bit 1', 'check bit 2', 'check bit 3', 'data bit 1', 'data bit 2', 'data bit 3', 'data bit 4'];
+  const encode = (data: number[]) => [...checks.map((c) => c.reduce((sum, i) => sum ^ data[i]!, 0)), ...data];
+  /** Each wrong bit upsets its own set of checks, so the pattern of failed checks names it. */
+  const pattern = (word: number[]) => encode(word.slice(3)).slice(0, 3).map((bit, i) => bit ^ word[i]!).join('');
+  const owner = Object.fromEntries(names.map((_, i) => [pattern(names.map((_, k) => Number(k === i))), i]));
+
+  demo('hamming', (_, find) => {
+    const data = [1, 0, 1, 1];
+    let damage = names.map(() => 0);
+    const show = (el: Element, bit: number, state = '') => {
+      el.textContent = String(bit);
+      (el as HTMLElement).dataset['bit'] = String(bit);
+      (el as HTMLElement).dataset['state'] = state;
+    };
+    const update = () => {
+      const sent = encode(data);
+      const got = sent.map((bit, i) => bit ^ damage[i]!);
+      const failed = pattern(got);
+      const blamed = failed === '000' ? -1 : owner[failed]!;
+      const fixed = got.map((bit, i) => (i === blamed ? bit ^ 1 : bit));
+      const wrong = damage.reduce((a, b) => a + b, 0);
+      [...find('[data-data]').children].forEach((el, i) => {
+        show(el, data[i]!);
+        el.setAttribute('aria-label', `Data bit ${i + 1}: ${data[i]}`);
+      });
+      [...find('[data-sent]').children].forEach((el, i) => {
+        show(el, got[i]!, damage[i] ? 'wrong' : '');
+        el.setAttribute('aria-label', `${names[i]}: ${got[i]}${damage[i] ? ', damaged' : ''}`);
+      });
+      [...find('[data-fixed]').children].forEach((el, i) => show(el, fixed[i]!, fixed[i] !== sent[i] ? 'wrong' : i === blamed ? 'fixed' : ''));
+      const count = [...failed].filter((bit) => bit === '1').length;
+      const good = fixed.slice(3).every((bit, i) => bit === data[i]);
+      find('.say').textContent =
+        blamed < 0
+          ? wrong ? 'All three checks agree, so the damage goes unnoticed.' : 'All three checks agree. Nothing to repair.'
+          : `${count} of the 3 checks ${count === 1 ? 'fails' : 'fail'}, which points to ${names[blamed]}. ${
+              wrong === 1 ? 'It is flipped back, and the data is right again.' : `But ${wrong} bits were wrong, so the repair flips ${damage[blamed] ? 'only one of them' : 'a good one'} and the data ${good ? 'happens to survive' : 'comes out wrong'}.`}`;
+    };
+    find('[data-data]').addEventListener('click', (event) => {
+      const i = [...find('[data-data]').children].indexOf(event.target as Element);
+      if (i < 0) return;
+      data[i]! ^= 1;
+      damage = names.map(() => 0);
+      update();
+    });
+    find('[data-sent]').addEventListener('click', (event) => {
+      const i = [...find('[data-sent]').children].indexOf(event.target as Element);
+      if (i < 0) return;
+      damage[i]! ^= 1;
+      update();
+    });
+    update();
+  });
+</script>
+
+<style>
+  .row { display: grid; gap: 0.5rem; }
+  .bits { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .bits > * {
+    display: grid; place-items: center; width: clamp(2.3rem, 11cqw, 2.9rem); height: clamp(2.3rem, 11cqw, 2.9rem); padding: 0;
+    font: 500 1.1rem/1 var(--code-font); color: var(--text); background: var(--surface); border: 1px solid var(--control); border-radius: calc(var(--radius) * 0.35);
+  }
+  .bits > span { border-color: var(--line); }
+  button { cursor: pointer; }
+  button:hover { background: var(--ink-soft); }
+  .bits:not([data-data]) > :nth-child(-n + 3) { border-style: dashed; }
+  .bits > [data-bit='1'] { background: var(--ink-soft); }
+  .bits > :global([data-state='wrong']) { border: 2px solid var(--no); text-decoration: underline; text-decoration-color: var(--no); text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
+  .bits > :global([data-state='fixed']) { border: 2px solid var(--yes); }
+  .say { min-height: 4.8em; }
+</style>

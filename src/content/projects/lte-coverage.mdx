@@ -7,6 +7,13 @@ links:
   - { label: Code, url: 'https://github.com/Mateo-drr/LTEsim' }
 ---
 
+import Pictures from '../../components/demos/Pictures.astro';
+import sites from '../../assets/projects/lte-coverage-sites.jpg';
+import longley from '../../assets/projects/lte-coverage-longley.jpg';
+import interference from '../../assets/projects/lte-coverage-interference.jpg';
+import street from '../../assets/projects/lte-coverage-street.jpg';
+import area from '../../assets/projects/lte-coverage-area.jpg';
+
 ## The short version
 
 We planned a mobile network for 0.84 km² of the city, where about 1,900 people live. A MATLAB script places the five sites on a map and works out how strong their signal is on the ground. It does this in two ways, one quick and one detailed, and keeps the stronger answer for each point.
@@ -46,6 +53,16 @@ The receivers form a slanted grid, 10 by 15, with about 55 metres between neighb
 | Average signal | −40 dBm | −31 dBm |
 | Weakest signal | −73 dBm | −82 dBm |
 | Ray tracing was stronger | 81% | 67% |
+
+<Pictures name="lte" legend="Map" wide={42} views={[
+  { label: 'Sites', src: sites, alt: 'Satellite map of the centre of Leiria with the five antenna sites marked.', text: 'The five sites.' },
+  { label: 'Longley-Rice', src: longley, alt: 'The map with coloured areas that show the signal strength around the sites.', text: 'The signal by the quick method.' },
+  { label: 'Ray tracing, one street', src: street, alt: 'Map in three dimensions with coloured lines that bounce between buildings.', text: 'The paths a signal takes between the buildings of one street.' },
+  { label: 'Ray tracing, whole area', src: area, alt: 'The map with a grid of receivers and many coloured lines to them.', text: 'The same for the grid of receivers.' },
+  { label: 'Interference', src: interference, alt: 'The map with colours for the ratio between signal and interference.', text: 'How well the strongest site stands out from the others.' },
+]}>
+  From our report. Drawn by MATLAB over satellite pictures by Esri and its partners.
+</Pictures>
 
 Ray tracing alone would leave a few receivers without a usable signal, because every reflection costs power. Longley-Rice covers those.
 

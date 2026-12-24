@@ -7,6 +7,8 @@ links:
   - { label: Code, url: 'https://github.com/Mateo-drr/CLU' }
 ---
 
+import Chat from '../../components/demos/Chat.astro';
+
 ## The short version
 
 CLU stands for Codified Likeness Unit. It is a small language model that could already chat in Spanish. I trained it further on my WhatsApp messages so that it would answer like me.
@@ -33,16 +35,54 @@ The chats themselves are private and are not in the repository.
 
 Two of the four people had their own chats in the training data. The medium model produced a few short answers that fit the conversation. The models also tend to get stuck repeating “!” and “?”.
 
-This is from the conversation with the best rating:
-
-> **Person:** Do you want to watch a movie?<br />
-> **CLU:** Yes<br />
-> **Person:** What about star wars?<br />
-> **CLU:** How about it<br />
-> **Person:** Shall we watch star wars?<br />
-> **CLU:** Buenas noches?<br />
-> **Person:** Is Buenas noches a movie?<br />
-> **CLU:** gracias.
+<Chat name="clu" bot="CLU" person="Person" talks={[
+  { label: 'Best rating', lines: [
+    '> So what are you doing tonight',
+    '(no answer)',
+    '> How are you',
+    'Trying to decide if I should go to sleep or not',
+    '> Oh seems like you are tired',
+    '(no answer)',
+    '> What is making you feel sleepy',
+    '(no answer)',
+    '> Do you want to have dinner?',
+    'No',
+    '> Do you want to watch a movie?',
+    'Yes',
+    '> What about star wars?',
+    'How about it',
+    '> Shall we watch star wars?',
+    'Buenas noches?',
+    '> Is Buenas noches a movie?',
+    'gracias.',
+    '> Do you like playing drums?',
+    'irl?',
+  ] },
+  { label: 'Worst rating', note: 'In Spanish. The person asks what it is doing, what it had for lunch, if it wants to go out for coffee and what day it is.', lines: [
+    '> Que haces. Ya comiste. ?',
+    '(no answer)',
+    '> Que almorzaste?',
+    '(no answer)',
+    '> Que vas hacer en la tarde',
+    '?',
+    '> Quieres salí a comer algo',
+    '(no answer)',
+    '> Vamos a tomar café?',
+    '!',
+    '> O estás muy cansado?',
+    '.',
+    '> Que día es hoy',
+    'lla?',
+    '> Que es eso?',
+    'ilegal',
+    '> Quien es ilegal?',
+    'ial',
+    '> Que es ial?',
+    'ian',
+  ] },
+]}>
+  The conversations with the best and the worst rating, from the report.
+</Chat>
 
 ## Also in the repository
 

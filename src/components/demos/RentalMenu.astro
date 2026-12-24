@@ -1,0 +1,82 @@
+---
+// The program's own menus, word for word, with a translation. Only the menus work here: nothing is stored.
+const menus = {
+  main: { title: 'RENT A CAR', items: [
+    ['1.Veiculos', 'Vehicles', 'vehicles'], ['2.Funcionarios', 'Staff', 'staff'], ['3.Condutores', 'Drivers', 'drivers'],
+    ['4.Opcoes de aluguel', 'Rentals', 'rentals'], ['5.Outras Consultas/Estatisticas', 'Other queries and statistics', 'numbers'], ['0.Sair', 'Leave', '!O programa terminou...'],
+  ] },
+  vehicles: { title: 'Veiculos', items: [
+    ['1. Adicionar um tipo de Veiculo', 'Add a type of vehicle', '!Tipo de Veiculo Criado!'], ['2. Consultar todos os tipos de Veiculos', 'List the types', '!Nao a tipos de veiculos inseridos!'],
+    ['3. Adicionar um Veiculo', 'Add a vehicle', '!Veiculo Registrado!'], ['4. Consultar por tipo os Veiculos registrados', 'List vehicles by type', '!Nao a tipos de veiculos inseridos!'], ['0. Voltar ao menu principal', 'Back to the main menu', 'main'],
+  ] },
+  staff: { title: 'Funcionarios', items: [
+    ['1. Adicionar Funcionario', 'Add an employee', '!Funcionario registrado!'], ['2. Consultar Funcionarios', 'List the staff', '!Nao a funcionarios registrados!'], ['0. Voltar ao menu principal', 'Back to the main menu', 'main'],
+  ] },
+  drivers: { title: 'Condutores', items: [
+    ['1. Adicionar Condutor', 'Add a driver', '!Numero de NIF ja existe!'], ['2. Consultar Condutor por NIF', 'Find a driver by tax number', '!NIF nao encontrado!'], ['0. Voltar ao menu principal', 'Back to the main menu', 'main'],
+  ] },
+  rentals: { title: 'Opcoes de aluguel', items: [
+    ['1. Adicionar opcao de aluguer', 'Add an extra', '!Opcao aluguel criada!'], ['2. Consultar opcoes de aluguer', 'List the extras', ''], ['3. Registrar aluguer', 'Make a booking', '!Aluguel registrado!'],
+    ['4. Consultar alugueres por estado', 'List bookings by state', ''], ['5. Alterar datas e hora de levantamento', 'Change the pickup time', '!Data e hora de levantamento alteradas!'], ['6. Alterar datas e hora de entrega', 'Change the return time', '!Data e hora de entrega alteradas!'],
+    ['7. Alterar locais de levantamentos', 'Change the pickup place', '!Local de levantamento alterado!'], ['8. Alterar locais de entrega', 'Change the return place', '!Local de entrega alterado!'], ['9. Cancelar aluguer', 'Cancel a booking', '!Aluguer cancelado'],
+    ['10. Levantar Veiculo', 'Hand the vehicle over', '!O Aluguer foi iniciado e o veiculo levantado!'], ['11. Entregar Veiculo', 'Take the vehicle back', '!O alugueer foi terminado e o veiculo entregado!'], ['0. Voltar ao menu principal', 'Back to the main menu', 'main'],
+  ] },
+  numbers: { title: 'Outras Consultas/Estatisticas', items: [
+    ['1. Percentagem de reservas canceladas', 'Share of cancelled bookings', ''], ['2. Total de veiculos alugados no momento', 'Vehicles out at the moment', ''], ['3. Preco total em alugueres por ano', 'Income per year', ''],
+    ['4. Numero total de alugueres registrados por mes num determinado ano', 'Bookings per month of a year', ''], ['0. Voltar ao menu principal', 'Back to the main menu', 'main'],
+  ] },
+} satisfies Record<string, { title: string; items: [string, string, string][] }>;
+const means: Record<string, string> = {
+  '!O programa terminou...': 'The program has ended.', '!Tipo de Veiculo Criado!': 'Type of vehicle created!', '!Nao a tipos de veiculos inseridos!': 'There are no types yet.', '!Veiculo Registrado!': 'Vehicle registered!',
+  '!Funcionario registrado!': 'Employee registered!', '!Nao a funcionarios registrados!': 'There is no staff yet.', '!Numero de NIF ja existe!': 'This tax number exists already!', '!NIF nao encontrado!': 'Tax number not found!',
+  '!Opcao aluguel criada!': 'Extra created!', '!Aluguel registrado!': 'Booking registered!', '!Data e hora de levantamento alteradas!': 'Pickup time changed!', '!Data e hora de entrega alteradas!': 'Return time changed!',
+  '!Local de levantamento alterado!': 'Pickup place changed!', '!Local de entrega alterado!': 'Return place changed!', '!Aluguer cancelado': 'Booking cancelled', '!O Aluguer foi iniciado e o veiculo levantado!': 'The rental has started and the vehicle is out!',
+  '!O alugueer foi terminado e o veiculo entregado!': 'The rental is over and the vehicle is back!',
+};
+---
+
+<figure class="demo rental">
+  {Object.entries(menus).map(([id, menu], i) => (
+    <div class="screen" data-menu={id} hidden={i > 0}>
+      <p lang="pt">{menu.title}</p>
+      <ul>
+        {menu.items.map(([text, english, to]) => (
+          <li><button type="button" data-to={to.startsWith('!') || !to ? undefined : to} data-say={to.startsWith('!') ? to.slice(1) : undefined} data-means={means[to]}><span lang="pt">{text}</span><small>{english}</small></button></li>
+        ))}
+      </ul>
+    </div>
+  ))}
+  <p class="say" aria-live="polite">Pick a number.</p>
+  <figcaption class="muted"><slot /></figcaption>
+</figure>
+
+<script>
+  import { demo } from '../../lib/demo';
+
+  demo('rental', (figure, find) => {
+    figure.addEventListener('click', (event) => {
+      const button = (event.target as Element).closest<HTMLButtonElement>('button');
+      if (!button) return;
+      const { to, say, means } = button.dataset;
+      const line = find('.say');
+      if (!to) {
+        line.textContent = say ? `The program answers “${say}” (${means})` : 'The program shows a list here, once there is something in it.';
+        return;
+      }
+      for (const menu of figure.querySelectorAll<HTMLElement>('[data-menu]')) menu.hidden = menu.dataset['menu'] !== to;
+      find<HTMLButtonElement>(`[data-menu="${to}"] button`).focus({ preventScroll: true });
+      line.textContent = 'Pick a number.';
+    });
+  });
+</script>
+
+<style>
+  .screen { max-width: 40rem; padding: 1.1rem 1.3rem; background: var(--sunken); border-radius: calc(var(--radius) * 0.6); font-family: var(--code-font); font-size: 0.86rem; }
+  .screen > p { margin-bottom: 0.7rem; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { margin: 0; }
+  button { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.5rem; width: 100%; padding: 0.35rem 0.5rem; margin-inline: -0.5rem; text-align: left; cursor: pointer; font: inherit; color: var(--text); background: none; border: 0; border-radius: 4px; }
+  button:hover, button:focus-visible { background: var(--ink-soft); color: var(--ink); }
+  small { font: 0.9rem var(--font); color: var(--muted); }
+  .say { min-height: 3.2em; }
+</style>

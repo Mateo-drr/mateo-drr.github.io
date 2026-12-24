@@ -1,0 +1,78 @@
+---
+// Snake next to Hydra: one wave for the whole image, or one for every position. Values are the starting ones.
+import Choices from './Choices.astro';
+const side = 6;
+---
+
+<figure class="demo patches">
+  <Choices name="patches-layer" legend="Activation" options={[{ value: 'hydra', label: 'Hydra: one wave per position' }, { value: 'snake', label: 'Snake: the same everywhere' }]} />
+  <div class="both">
+    <div class="grid" role="group" aria-label="The positions of a small image">
+      {Array.from({ length: side * side }, (_, i) => <button type="button" aria-label={`Row ${Math.floor(i / side) + 1}, column ${(i % side) + 1}`}><svg viewBox="0 0 60 60" aria-hidden="true"><path /></svg></button>)}
+    </div>
+    <svg class="large" viewBox="-6 -6 612 452" role="img" aria-label="The activation at the chosen position, next to a straight line">
+      <path class="straight" /><path class="wave" />
+    </svg>
+  </div>
+  <p class="say num" aria-live="polite"></p>
+  <p class="acts"><button class="act" type="button" data-again>New starting values</button></p>
+  <figcaption class="muted"><slot /></figcaption>
+</figure>
+
+<script>
+  import { chosen, demo } from '../../lib/demo';
+  import { curve, toX, toY } from '../../lib/snake';
+
+  /** Only what the function adds to its input, for x from -3 to 3. */
+  const added = (a: number) => {
+    let path = 'M0 58';
+    for (let i = 0; i <= 120; i++) path += `L${i / 2} ${(58 - (Math.sin(a * (i / 20 - 3)) ** 2 / (a + 1e-6)) * 27).toFixed(1)}`;
+    return `${path}L60 58Z`;
+  };
+
+  demo('patches', (figure, find) => {
+    const cells = [...find('.grid').children] as HTMLButtonElement[];
+    let values: number[] = [];
+    let at = 14;
+    const roll = () => (values = cells.map(() => Math.random() * 10));
+    const draw = () => {
+      const hydra = chosen(figure, 'layer') === 'hydra';
+      const a = (i: number) => (hydra ? values[i]! : 0.5);
+      cells.forEach((cell, i) => {
+        cell.querySelector('path')!.setAttribute('d', added(a(i)));
+        cell.setAttribute('aria-pressed', String(i === at));
+      });
+      find('.wave').setAttribute('d', curve(a(at)));
+      find<HTMLButtonElement>('[data-again]').disabled = !hydra;
+      find('.say').textContent = `Row ${Math.floor(at / 6) + 1}, column ${(at % 6) + 1}: a = ${a(at).toFixed(2)}${hydra ? '' : ', like everywhere else'}. ${a(at) < 1 ? 'A slow, tall wave.' : a(at) < 4 ? 'A medium wave.' : 'A fast, low wave.'}`;
+    };
+    find('.straight').setAttribute('d', `M${toX(-6)} ${toY(-6)}L${toX(6)} ${toY(6)}`);
+    for (const type of ['pointerover', 'focusin', 'click']) {
+      find('.grid').addEventListener(type, (event) => {
+        const i = cells.indexOf((event.target as Element).closest('button')!);
+        if (i < 0 || i === at) return;
+        at = i;
+        draw();
+      });
+    }
+    find('[data-again]').addEventListener('click', () => {
+      roll();
+      draw();
+    });
+    figure.addEventListener('change', draw);
+    roll();
+    draw();
+  });
+</script>
+
+<style>
+  .both { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 1.5rem; align-items: center; max-width: 40rem; }
+  .grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }
+  button:not(.act) { padding: 3px; cursor: pointer; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; aspect-ratio: 1; display: grid; align-items: center; }
+  button[aria-pressed='true']:not(.act) { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); background: var(--ink-soft); }
+  path { fill: none; stroke: var(--text); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+  button path { fill: var(--ink); fill-opacity: 0.35; stroke: var(--ink); stroke-width: 1; }
+  .wave { stroke: var(--ink); stroke-width: 2.5; }
+  .straight { stroke: var(--control); stroke-dasharray: 5 5; }
+  @container (max-width: 32rem) { .both { grid-template-columns: 1fr; } .large { max-width: 22rem; } }
+</style>

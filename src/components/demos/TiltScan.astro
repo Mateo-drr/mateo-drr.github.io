@@ -1,0 +1,72 @@
+---
+// The middle of 41 recorded images side by side, from -20 to 20 degrees. The slider picks one.
+import { getImage } from 'astro:assets';
+import plate from '../../assets/projects/lung-ultrasound-strip-plate.png';
+import meat from '../../assets/projects/lung-ultrasound-strip-meat.png';
+import Choices from './Choices.astro';
+import Dial from './Dial.astro';
+
+const strips = await Promise.all([plate, meat].map((src) => getImage({ src, format: 'webp', quality: 82 })));
+---
+
+<figure class="demo tilt" style={`--plate: url(${strips[0]!.src}); --meat: url(${strips[1]!.src})`}>
+  <Choices name="tilt-scene" legend="Under the probe" options={[{ value: 'plate', label: 'Steel plate' }, { value: 'meat', label: 'Plate with meat on top' }]} />
+  <Dial id="tilt-angle" label="Tilt of the probe" min={-20} max={20} value={-14} show="−14°" />
+  <div class="scene">
+    <svg viewBox="0 0 200 266" role="img" aria-label="A probe over a flat plate, tilted by the chosen angle">
+      <rect class="meat" x="14" y="150" width="172" height="66" rx="22" />
+      <path class="plate" d="M8 222H192" />
+      <g class="probe"><path d="M78 20h44v62l-8 26v36H86v-36l-8-26z" /><path class="beam" d="M100 146V222" /></g>
+    </svg>
+    <div class="slice" role="img" aria-label="The part of the ultrasound image at this angle"></div>
+    <div class="strip" role="img" aria-label="All 41 angles side by side. The echo of the plate is brightest in the middle."><i></i></div>
+  </div>
+  <figcaption class="muted"><slot /></figcaption>
+</figure>
+
+<script>
+  import { chosen, demo } from '../../lib/demo';
+
+  demo('tilt', (figure, find) => {
+    const update = () => {
+      const angle = Number(find<HTMLInputElement>('input[type=range]').value);
+      figure.style.setProperty('--angle', String(angle));
+      figure.classList.toggle('with-meat', chosen(figure, 'scene') === 'meat');
+      find('output').textContent = `${String(angle).replace('-', '−')}°`;
+    };
+    figure.addEventListener('input', update);
+    find('.strip').addEventListener('pointermove', (event) => {
+      if (event.pointerType === 'mouse' && !event.buttons) return;
+      pick(event);
+    });
+    find('.strip').addEventListener('pointerdown', (event) => pick(event));
+    const pick = (event: PointerEvent) => {
+      const box = find('.strip').getBoundingClientRect();
+      find<HTMLInputElement>('input[type=range]').value = String(Math.min(20, Math.max(-20, Math.floor(((event.clientX - box.left) / box.width) * 41) - 20)));
+      update();
+    };
+    update();
+  });
+</script>
+
+<style>
+  .tilt { --angle: -14; --shot: var(--plate); }
+  .tilt:global(.with-meat) { --shot: var(--meat); }
+  .scene { display: grid; grid-template-columns: 9.5rem 5rem minmax(0, 1fr); gap: 1rem; max-width: 42rem; }
+  .scene > * { height: 13rem; }
+  .scene svg { width: 100%; }
+  .slice, .strip { background-image: var(--shot); background-size: 100% 100%; border-radius: 4px; }
+  .slice { background-size: 4100% 100%; background-position: calc((var(--angle) + 20) / 40 * 100%) 0; }
+  .strip { position: relative; cursor: pointer; touch-action: pan-y; }
+  .strip i { position: absolute; inset: 0 auto 0 calc((var(--angle) + 20) / 41 * 100%); width: calc(100% / 41); outline: 2px solid #fff; box-shadow: 0 0 0 3px rgb(0 0 0 / 0.5); border-radius: 1px; }
+  .probe { transform-origin: 100px 222px; transform: rotate(calc(var(--angle) * 1deg)); }
+  .probe path:first-child { fill: var(--surface); stroke: var(--text); stroke-width: 2; }
+  .beam { stroke: var(--ink); stroke-width: 3; stroke-dasharray: 6 5; }
+  .plate { stroke: var(--text); stroke-width: 7; stroke-linecap: round; }
+  .meat { fill: var(--no); fill-opacity: 0.25; stroke: var(--no); opacity: 0; }
+  :global(.with-meat) .meat { opacity: 1; }
+  @container (max-width: 32rem) {
+    .scene { grid-template-columns: 1fr 1fr; }
+    .strip { grid-column: 1 / -1; height: 9rem; }
+  }
+</style>

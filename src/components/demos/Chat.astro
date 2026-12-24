@@ -1,0 +1,91 @@
+---
+// A real conversation, one exchange at a time. Without JavaScript all of it shows.
+import Choices from './Choices.astro';
+
+interface Props {
+  name: string;
+  bot: string;
+  /** Who wrote the other lines, such as "User". */
+  person: string;
+  /** Lines alternate freely: "> text" is the person, anything else the bot. */
+  talks: { label: string; note?: string; lines: string[] }[];
+}
+const { name, bot, person, talks } = Astro.props;
+---
+
+<figure class="demo chat">
+  {talks.length > 1 && <Choices name={`${name}-talk`} legend="Conversation" options={talks.map((t, i) => ({ value: String(i), label: t.label }))} />}
+  {talks.map((t, i) => (
+    <div data-talk={i} hidden={i > 0}>
+      <ol aria-live="polite">
+        {t.lines.map((line) => {
+          const mine = line.startsWith('> ');
+          return <li class:list={{ mine }}><b>{mine ? person : bot}</b><span>{mine ? line.slice(2) : line}</span></li>;
+        })}
+      </ol>
+      {t.note && <p class="muted">{t.note}</p>}
+    </div>
+  ))}
+  <p class="acts" hidden>
+    <button class="act" type="button" data-next></button>
+    <button class="act" type="button" data-again hidden>Start again</button>
+  </p>
+  <figcaption class="muted"><slot /></figcaption>
+</figure>
+
+<script>
+  import { chosen, demo } from '../../lib/demo';
+
+  demo('chat', (figure, find) => {
+    const talks = [...figure.querySelectorAll<HTMLElement>('[data-talk]')];
+    const shown = talks.map(() => 0);
+    const next = find<HTMLButtonElement>('[data-next]');
+    const again = find<HTMLButtonElement>('[data-again]');
+    const current = () => (talks.length > 1 ? Number(chosen(figure, 'talk')) : 0);
+
+    const draw = () => {
+      const t = current();
+      talks.forEach((talk, i) => (talk.hidden = i !== t));
+      const lines = [...talks[t]!.querySelectorAll('li')];
+      lines.forEach((line, i) => (line.hidden = i >= shown[t]!));
+      const upcoming = lines[shown[t]!];
+      next.hidden = !upcoming;
+      if (upcoming) next.textContent = `Say: “${upcoming.querySelector('span')!.textContent}”`;
+      again.hidden = shown[t]! <= replies(t, 0);
+    };
+    /** How many lines are on screen once the person at line `from` has been answered. */
+    const replies = (t: number, from: number) => {
+      const lines = [...talks[t]!.querySelectorAll('li')];
+      let end = from + 1;
+      while (end < lines.length && !lines[end]!.classList.contains('mine')) end++;
+      return end;
+    };
+    talks.forEach((_, i) => (shown[i] = replies(i, 0)));
+    next.addEventListener('click', () => {
+      shown[current()] = replies(current(), shown[current()]!);
+      draw();
+    });
+    again.addEventListener('click', () => {
+      shown[current()] = replies(current(), 0);
+      draw();
+      next.focus();
+    });
+    figure.addEventListener('change', draw);
+    find('.acts').hidden = false;
+    draw();
+  });
+</script>
+
+<style>
+  [data-talk] { display: grid; gap: 0.75rem; max-width: 36rem; }
+  ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
+  li { margin: 0; max-width: 85%; padding: 0.55rem 0.95rem; border: 1px solid var(--line); border-radius: calc(var(--radius) * 0.6); background: var(--surface); }
+  li.mine { justify-self: end; background: var(--ink-soft); }
+  li b { display: block; font-size: 0.82rem; font-weight: 500; color: var(--muted); }
+  .act { text-align: left; max-width: 100%; min-height: 2.5rem; padding-block: 0.5rem; }
+  div > p { font-size: 0.92rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    li { transition: opacity 0.25s, translate 0.25s; }
+    @starting-style { li { opacity: 0; translate: 0 0.4rem; } }
+  }
+</style>

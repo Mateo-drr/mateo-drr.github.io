@@ -1,0 +1,77 @@
+---
+// The rules of the controller's actuator task. It keeps the last state between two limits, as the real one does.
+import Dial from './Dial.astro';
+---
+
+<figure class="demo greenhouse">
+  <Dial id="gh-temp" label="Temperature" min={10} max={40} step={0.5} value={22} show="22.0 °C" />
+  <Dial id="gh-hum" label="Humidity" min={20} max={95} value={60} show="60%" />
+  <Dial id="gh-light" label="Light" min={0} max={800} step={10} value={200} show="200" />
+  <svg viewBox="0 0 600 250" role="img" aria-label="A greenhouse with a window in the roof, a heater and a watering pipe">
+    <path class="house" d="M150 230V110L300 40L450 110V230" />
+    <path class="house thin" d="M150 110H450M225 230V75M375 230V75M300 110V230" />
+    <path class="window" d="M225 75L300 40" />
+    <path class="ground" d="M90 230H510" />
+    <g class="heater"><path d="M180 212h16v-22h12v22h12v-22h12v22h16" /></g>
+    <g class="water"><path d="M320 122H430" />{[330, 352, 374, 396, 418].map((x, i) => <path class="drop" d={`M${x} ${134 + (i % 2) * 8}v16m0 14v14m0 14v14`} />)}</g>
+    <g class="plants">{[285, 330, 375, 420].map((x) => <path d={`M${x} 230v-22m0 10c-10 0-14-6-14-14c10 0 14 6 14 14c0-8 4-14 14-14c0 8-4 14-14 14`} />)}</g>
+  </svg>
+  <dl aria-live="polite">
+    <div data-part="window"><dt>Window</dt><dd></dd></div>
+    <div data-part="heater"><dt>Heating</dt><dd></dd></div>
+    <div data-part="water"><dt>Watering</dt><dd></dd></div>
+  </dl>
+  <figcaption class="muted"><slot /></figcaption>
+</figure>
+
+<script>
+  import { demo } from '../../lib/demo';
+
+  demo('greenhouse', (figure, find) => {
+    const [temp, hum, light] = [...figure.querySelectorAll('input')] as [HTMLInputElement, HTMLInputElement, HTMLInputElement];
+    const state = { window: false, heater: false, water: false };
+    const update = () => {
+      const [t, h, l] = [Number(temp.value), Number(hum.value), Number(light.value)];
+      if (h < 50 && l < 400) state.water = true;
+      if (h > 75 || l > 400) state.water = false;
+      if (t > 29) [state.heater, state.window] = [false, true];
+      else if (t < 20) state.heater = true;
+      else if (t >= 25 && t <= 28) [state.heater, state.window] = [false, false];
+
+      const outputs = figure.querySelectorAll('output');
+      outputs[0]!.textContent = `${t.toFixed(1)} °C`;
+      outputs[1]!.textContent = `${h}%`;
+      outputs[2]!.textContent = String(l);
+      const words = { window: ['closed', 'open'], heater: ['off', 'on'], water: ['off', 'on'] };
+      for (const part of ['window', 'heater', 'water'] as const) {
+        figure.classList.toggle(`has-${part}`, state[part]);
+        const el = find(`[data-part="${part}"]`);
+        el.classList.toggle('on', state[part]);
+        const text = words[part][Number(state[part])]!;
+        const dd = el.querySelector('dd')!;
+        if (dd.textContent !== text) dd.textContent = text;
+      }
+    };
+    figure.addEventListener('input', update);
+    update();
+  });
+</script>
+
+<style>
+  svg { max-width: 34rem; }
+  path { fill: none; stroke: var(--control); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .house { stroke: var(--text); }
+  .thin { stroke: var(--line); }
+  .window { stroke: var(--ink); stroke-width: 5; transform-origin: 300px 40px; }
+  .heater path { stroke-width: 3; }
+  .drop { stroke-width: 3; opacity: 0; }
+  :global(.has-window) .window { transform: rotate(38deg); }
+  :global(.has-heater) .heater path { stroke: var(--no); stroke-width: 5; }
+  :global(.has-water) .drop { opacity: 1; stroke: var(--yes); }
+  dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; max-width: 34rem; }
+  dl div { padding: 0.55rem 0.9rem; border: 1px solid var(--line); border-radius: calc(var(--radius) * 0.5); }
+  dl .on { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  dt { font-size: 0.88rem; color: var(--muted); }
+  dd { margin: 0; font-weight: 600; }
+  @media (prefers-reduced-motion: no-preference) { .window { transition: transform 0.6s; } .drop { transition: opacity 0.3s; } }
+</style>

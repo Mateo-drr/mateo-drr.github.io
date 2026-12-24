@@ -5,6 +5,9 @@ status: Bachelor’s coursework, May 2020, with Juan Diego Sánchez
 report: Report in Portuguese
 ---
 
+import Curves from '../../components/demos/Curves.astro';
+import oven from '../../data/oven.json';
+
 ## The short version
 
 You choose a temperature between 45 and 65 °C, and the circuit heats until it gets there and then stays. Everything is analog: the measuring, the comparing and the deciding are done with operational amplifiers and voltages between 0 and 5 V.
@@ -31,7 +34,22 @@ To learn how the thermistor behaves, we heated it next to an LM35, a sensor with
 | Once warm | Swings around the target | Stays on it |
 | Setting it up | Two limits | Three gains to tune |
 
-The final gains are 1.5 for the error, 0.5 for its sum over time and 2 for its rate of change. At the lowest setting we tested, the PID settles in 9.45 seconds of simulated time and overshoots by 38% of the set voltage, which is about 2 °C.
+The final gains are 1.5 for the error, 0.5 for its sum over time and 2 for its rate of change. Set to 55 °C, the PID settles in 9.45 seconds of simulated time and overshoots by 38% of the set voltage, which is almost 4 °C.
+
+<Curves
+  name="oven" x={[0, 24]} xTicks={[0, 6, 12, 18, 24]} xName="Time" yName="temperature" xUnit=" s" yUnit=" °C" digits={[1, 1]} start={9.5}
+  groups={[
+    { id: 'control', legend: 'Controller', options: [{ value: 'onoff', label: 'On/off' }, { value: 'pid', label: 'PID' }] },
+    { id: 'set', legend: 'Set to', options: [{ value: '25', label: '50 °C' }, { value: '50', label: '55 °C' }, { value: '75', label: '60 °C' }, { value: '100', label: '65 °C' }] },
+  ]}
+  views={Object.fromEntries(Object.entries(oven).map(([id, volts]) => [id, {
+    y: [44, 68], yTicks: [45, 50, 55, 60, 65],
+    level: { at: 45 + Number(id.split('-')[1]) / 5, name: 'Set to' },
+    lines: [{ name: 'Oven', points: volts.map((v, i) => [i * 0.25, 45 + 8 * v]) }],
+  }]))}
+>
+  The eight runs of the simulation, traced from the oscilloscope pictures in the report. The report shows volts, and one volt there is 8 °C.
+</Curves>
 
 For an oven, a small swing is hardly noticeable, so the simple controller may be the better choice. The PID is worth its extra parts when the temperature has to be exact.
 

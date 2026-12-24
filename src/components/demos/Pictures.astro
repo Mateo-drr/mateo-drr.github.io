@@ -1,0 +1,43 @@
+---
+// Several pictures in one place, with buttons to switch between them. The caption is the slot.
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Choices from './Choices.astro';
+
+interface Props {
+  name: string;
+  legend: string;
+  views: { label: string; src: ImageMetadata; alt: string; text: string }[];
+  /** Widest size of the picture, in rem. */
+  wide?: number;
+}
+const { name, legend, views, wide = 40 } = Astro.props;
+---
+
+<figure class="demo pictures" style={`--wide: ${wide}rem`}>
+  <Choices name={`${name}-view`} legend={legend} options={views.map((v, i) => ({ value: String(i), label: v.label }))} />
+  {views.map((v, i) => (
+    <div data-view={i} hidden={i > 0}>
+      <Image src={v.src} alt={v.alt} widths={[400, 700, 1100].filter((w) => w < v.src.width).concat(v.src.width)} sizes={`(min-width: 56rem) ${wide}rem, 90vw`} />
+      <p>{v.text}</p>
+    </div>
+  ))}
+  <figcaption class="muted"><slot /></figcaption>
+</figure>
+
+<script>
+  import { chosen, demo } from '../../lib/demo';
+
+  demo('pictures', (figure) => {
+    figure.addEventListener('change', () => {
+      const view = chosen(figure, 'view');
+      for (const other of figure.querySelectorAll<HTMLElement>('[data-view]')) other.hidden = other.dataset['view'] !== view;
+    });
+  });
+</script>
+
+<style>
+  div[data-view] { display: grid; gap: 0.75rem; max-width: var(--wide); }
+  img { width: 100%; height: auto; display: block; }
+  p { max-width: 34rem; }
+</style>

@@ -7,6 +7,8 @@ links:
   - { label: Code, url: 'https://github.com/Mateo-drr/SignalProcessing' }
 ---
 
+import Hamming from '../../components/demos/Hamming.astro';
+
 ## The short version
 
 This MATLAB script simulates a whole communication system, from a sound file to the receiver. The first clip is compressed, protected against errors, sent through a channel that flips some of its bits, and repaired. Then it shares one radio signal with a second clip, and both are recovered at the other end.
@@ -21,6 +23,10 @@ Both clips last 2.3 seconds. The first one goes through these steps:
 2. **Protection.** A Hamming (7,4) code adds three check bits to every four bits of data. They are enough to find and fix one wrong bit in each group of seven.
 3. **Damage.** A ready-made list of errors flips about 3% of the bits.
 4. **Repair.** The check bits of each group point to the wrong bit, and the script flips it back.
+
+<Hamming>
+  One group of seven bits, with the same code as the script. Damage one bit, and then a second one.
+</Hamming>
 
 | First clip | |
 | --- | --- |

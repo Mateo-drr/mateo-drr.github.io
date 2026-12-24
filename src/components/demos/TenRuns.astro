@@ -1,0 +1,66 @@
+---
+// Every one of the ten runs behind the averages of the table.
+import data from '../../data/feature-boosting.json';
+import Choices from './Choices.astro';
+
+const methods = Object.entries(data) as [string, { balanced: number[][]; best: number[][] }][];
+const width = 600;
+const row = 62;
+const ticks = [0, 25, 50, 75, 100];
+---
+
+<figure class="demo runs">
+  <div class="controls">
+    <Choices name="runs-set" legend="Set" options={[{ value: '2', label: 'Test' }, { value: '0', label: 'Training 1' }, { value: '1', label: 'Training 2' }]} />
+    <Choices name="runs-epoch" legend="Epoch with" options={[{ value: 'balanced', label: 'The best balance' }, { value: 'best', label: 'The best test score' }]} />
+  </div>
+  <svg viewBox={`-54 -26 ${width + 74} ${row * 3 + 66}`} role="img" aria-label="Dot plot of the accuracy of ten runs for each of the three methods">
+    {ticks.map((t) => <g><line class="rule" x1={(t / 100) * width} x2={(t / 100) * width} y2={row * 3} /><text x={(t / 100) * width} y={row * 3 + 26} text-anchor={t === 100 ? 'end' : 'middle'}>{t}%</text></g>)}
+    <line class="limit" x1={0.75 * width} x2={0.75 * width} y2={row * 3} /><text x={0.75 * width} y="-9" text-anchor="middle">most that shape allows</text>
+    {methods.map(([name], m) => (
+      <g data-method={name} transform={`translate(0 ${row * (m + 0.5)})`}>
+        <text class="method" x="-12" y="5" text-anchor="end">{name}</text>
+        {Array.from({ length: 10 }, (_, i) => <circle r="6" cy={((i % 3) - 1) * 9} />)}
+        <line class="mean" y1="-23" y2="23" />
+      </g>
+    ))}
+  </svg>
+  <p class="say num" aria-live="polite"></p>
+  <figcaption class="muted"><slot /></figcaption>
+</figure>
+
+<script>
+  import data from '../../data/feature-boosting.json';
+  import { chosen, demo } from '../../lib/demo';
+
+  demo('runs', (figure, find) => {
+    const update = () => {
+      const set = Number(chosen(figure, 'set'));
+      const epoch = chosen(figure, 'epoch') as 'balanced' | 'best';
+      const words = Object.entries(data).map(([name, runs]) => {
+        const scores = runs[epoch].map((run) => run[set]!);
+        const mean = scores.reduce((a, b) => a + b) / scores.length;
+        const group = find(`[data-method="${name}"]`);
+        group.querySelectorAll('circle').forEach((dot, i) => (dot.style.transform = `translateX(${scores[i]! * 600}px)`));
+        group.querySelector<SVGLineElement>('.mean')!.style.transform = `translateX(${mean * 600}px)`;
+        return `${name} ${(mean * 100).toFixed(1)}%, from ${(Math.min(...scores) * 100).toFixed(0)} to ${(Math.max(...scores) * 100).toFixed(0)}`;
+      });
+      find('.say').textContent = `On average: ${words.join('; ')}.`;
+    };
+    figure.addEventListener('change', update);
+    update();
+  });
+</script>
+
+<style>
+  .rule { stroke: var(--line); }
+  .limit { stroke: var(--muted); stroke-dasharray: 6 4; }
+  .method { fill: var(--text) !important; font-weight: 500; }
+  circle { fill: var(--muted); fill-opacity: 0.55; stroke: var(--bg); }
+  [data-method='SFB'] circle { fill: var(--ink); }
+  .mean { stroke: var(--text); stroke-width: 2.5; }
+  line { vector-effect: non-scaling-stroke; }
+  .say { min-height: 3.2em; }
+  @media (prefers-reduced-motion: no-preference) { circle, .mean { transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); } }
+  @container (max-width: 32rem) { svg text { font-size: 22px !important; } }
+</style>

@@ -1,0 +1,93 @@
+---
+// The bridge with the times of the report. How long a half needs to rise isn't in it, so that part is a guess.
+import Choices from './Choices.astro';
+---
+
+<figure class="demo bridge">
+  <Choices name="bridge-speed" legend="Clock" options={[{ value: '4', label: '4 times faster' }, { value: '1', label: 'Real time' }]} />
+  <svg viewBox="0 0 600 220" role="img" aria-label="A bridge in two halves over a river, with a traffic light and a horn">
+    <path class="river" d="M150 188q15 -8 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0M165 204q15 -8 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0" />
+    <path class="bank" d="M0 150H150V220H0ZM450 150H600V220H450Z" />
+    <path class="half left" d="M150 150H300" />
+    <path class="half right" d="M450 150H300" />
+    <g class="light">
+      <path class="pole" d="M70 150V92" /><rect x="54" y="14" width="32" height="80" rx="8" />
+      <circle class="red" cx="70" cy="30" r="9" /><circle class="yellow" cx="70" cy="54" r="9" /><circle class="green" cx="70" cy="78" r="9" />
+    </g>
+    <g class="horn"><path class="body" d="M518 60v24h14l24 16V44L532 60Z" /><path class="sound" d="M566 56q12 16 0 32M578 46q20 26 0 52" /></g>
+  </svg>
+  <p class="acts"><button class="act" type="button" data-move>MOVE</button></p>
+  <p class="say num" aria-live="polite">The bridge is down and the light is green.</p>
+  <figcaption class="muted"><slot /></figcaption>
+</figure>
+
+<script>
+  import { chosen, clock, demo } from '../../lib/demo';
+
+  demo('bridge', (figure, find) => {
+    const button = find<HTMLButtonElement>('button');
+    const RISE = 6;
+    let going: 'up' | 'down' | null = null;
+    let open = false;
+    let t = 0;
+
+    const draw = () => {
+      const part = (from: number) => Math.min(1, Math.max(0, (t - from) / RISE));
+      const [left, right] = going === 'up' ? [part(15), part(18)] : going === 'down' ? [1 - part(0), 1 - part(3)] : open ? [1, 1] : [0, 0];
+      find('.left').style.transform = `rotate(${-62 * left}deg)`;
+      find('.right').style.transform = `rotate(${62 * right}deg)`;
+      const lamp = going === 'up' ? (t < 5 ? 'yellow' : 'red') : going === 'down' || open ? 'red' : 'green';
+      figure.dataset['lamp'] = lamp;
+      // A second on, a second off.
+      figure.classList.toggle('beep', going !== null ? Math.floor(t) % 2 === 0 : open);
+      const text = !going
+        ? open ? 'The bridge is up. The horn keeps beeping. Press MOVE to lower it.' : 'The bridge is down and the light is green.'
+        : going === 'up'
+          ? t < 5 ? 'Yellow light, and the horn starts.' : t < 15 ? 'Red light. Nothing moves yet.' : t < 18 ? 'The left half rises.' : 'The right half follows.'
+          : t < 3 ? 'The left half comes down.' : 'The right half follows.';
+      const say = find('.say');
+      if (say.textContent !== text) say.textContent = text;
+      button.textContent = going ? `${Math.floor(t)} s` : 'MOVE';
+    };
+    const time = clock(figure, 20, () => {
+      t += 0.05;
+      if (t >= (going === 'up' ? 18 : 3) + RISE) {
+        open = going === 'up';
+        going = null;
+        t = 0;
+        button.disabled = false;
+        time.stop();
+        draw();
+      }
+    }, draw);
+    button.addEventListener('click', () => {
+      if (going) return;
+      going = open ? 'down' : 'up';
+      t = 0;
+      button.disabled = true;
+      time.speed(Number(chosen(figure, 'speed')));
+      time.start();
+    });
+    figure.addEventListener('change', () => time.speed(Number(chosen(figure, 'speed'))));
+    draw();
+  });
+</script>
+
+<style>
+  svg { max-width: 38rem; }
+  .bank { fill: var(--sunken); stroke: var(--line); }
+  .river { fill: none; stroke: var(--control); stroke-width: 1.5; }
+  .half { fill: none; stroke: var(--ink); stroke-width: 9; }
+  .left { transform-origin: 150px 150px; }
+  .right { transform-origin: 450px 150px; }
+  .pole { stroke: var(--control); stroke-width: 4; }
+  .light rect { fill: var(--surface); stroke: var(--control); stroke-width: 1.5; }
+  circle { fill: none; stroke: var(--control); stroke-width: 1.5; }
+  :global([data-lamp='red']) .red { fill: #e5352b; }
+  :global([data-lamp='yellow']) .yellow { fill: #f2b705; }
+  :global([data-lamp='green']) .green { fill: #2fae5a; }
+  .body { fill: var(--control); }
+  .sound { fill: none; stroke: var(--text); stroke-width: 2.5; stroke-linecap: round; opacity: 0; }
+  :global(.beep) .sound { opacity: 1; }
+  .act { min-width: 6rem; }
+</style>

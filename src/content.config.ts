@@ -10,7 +10,7 @@ const projects = defineCollection({
   schema: z.strictObject({
     title: z.string(),
     summary: z.string(), // one or two sentences, used on the Projects page and in link previews
-    status: z.string(), // e.g. "Released", "In progress", "Bachelor’s coursework, with Ana Silva"
+    status: z.string(), // "In development" is shown as a tag. Others, e.g. "Released" or "Bachelor’s coursework, with Ana Silva", as text
     started: z.coerce.date().optional(), // leave out if the date isn't known
     links: z.array(z.strictObject({ label: z.string(), url: z.url() })).default([]),
     // Link text for the PDF in public/reports with the same file name as this page, e.g. "Report in Portuguese".

@@ -1,0 +1,85 @@
+---
+// The two sensors of the lap counter on an oval track. The slider is the car.
+import Dial from './Dial.astro';
+const track = 'M170 40H430A90 90 0 0 1 430 220H170A90 90 0 0 1 170 40Z';
+---
+
+<figure class="demo laps">
+  <Dial id="lap-car" label="Push the car" min={0} max={3000} step={5} value={0} show="0.0 laps" />
+  <svg viewBox="40 0 520 262" role="img" aria-label="An oval track with a car and two sensors close together at the top">
+    <path class="road" d={track} />
+    <path class="middle" d={track} />
+    <g class="sensor" data-sensor="1"><path d="M260 18V62" /><text x="260" y="12" text-anchor="middle">1</text></g>
+    <g class="sensor" data-sensor="2"><path d="M318 18V62" /><text x="318" y="12" text-anchor="middle">2</text></g>
+    <g class="car"><rect x="-17" y="-9" width="34" height="18" rx="5" /></g>
+    <text class="count" x="300" y="150" text-anchor="middle">0</text>
+    <text class="unit" x="300" y="178" text-anchor="middle">laps counted</text>
+  </svg>
+  <p class="say" aria-live="polite">Move the slider to the right, and also back and forth over a sensor.</p>
+  <figcaption class="muted"><slot /></figcaption>
+</figure>
+
+<script>
+  import { demo } from '../../lib/demo';
+
+  demo('laps', (_, find) => {
+    const dial = find<HTMLInputElement>('input');
+    const road = find<SVGPathElement>('.road');
+    const total = road.getTotalLength();
+    const start = 105; // the car begins between the two
+    const sensors = [{ id: 1, at: 90 }, { id: 2, at: 148 }];
+    let before = 0;
+    let laps = 0;
+    let armed = false;
+
+    const place = () => {
+      const d = (start + (before / 1000) * total) % total;
+      const [a, b] = [road.getPointAtLength(d), road.getPointAtLength((d + 1) % total)];
+      find('.car').setAttribute('transform', `translate(${a.x} ${a.y}) rotate(${(Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI})`);
+    };
+    const pass = (id: number) => {
+      let text: string;
+      if (id === 2) {
+        armed = true;
+        text = 'Sensor 2: the next pass over sensor 1 will count.';
+      } else if (armed) {
+        laps++;
+        armed = false;
+        text = `Sensor 1: lap ${laps} counted.`;
+      } else text = laps ? 'Sensor 1 again, but not sensor 2 in between. Ignored.' : 'Sensor 1: ignored, because the car hasn’t passed sensor 2 yet.';
+      find('.say').textContent = text;
+      find('.count').textContent = String(laps);
+      find('[data-sensor="1"]').classList.toggle('on', id === 1);
+      find('[data-sensor="2"]').classList.toggle('on', id === 2);
+    };
+    dial.addEventListener('input', () => {
+      const to = Number(dial.value);
+      const way = Math.sign(to - before);
+      // In small steps, so that a fast drag doesn't jump over a sensor.
+      while (before !== to) {
+        const [a, b] = [before, before + way * Math.min(5, Math.abs(to - before))];
+        for (const s of sensors) {
+          const lap = ((s.at - start) / total) * 1000;
+          for (let n = 0; n <= 3; n++) if ((a - lap - n * 1000) * (b - lap - n * 1000) < 0) pass(s.id);
+        }
+        before = b;
+      }
+      find('output').textContent = `${(to / 1000).toFixed(1)} laps`;
+      place();
+    });
+    place();
+  });
+</script>
+
+<style>
+  svg { max-width: 34rem; overflow: visible; }
+  .road { fill: none; stroke: var(--line); stroke-width: 34; }
+  .middle { fill: none; stroke: var(--control); stroke-width: 1.5; stroke-dasharray: 7 7; }
+  .car rect { fill: var(--ink); stroke: var(--bg); stroke-width: 2; }
+  .sensor path { stroke: var(--muted); stroke-width: 4; }
+  .sensor:global(.on) path { stroke: var(--ink); stroke-width: 7; }
+  .count { font-size: 56px !important; fill: var(--text) !important; font-weight: 300; }
+  .unit { font-size: 17px !important; }
+  @container (max-width: 26rem) { svg text:not(.count) { font-size: 23px !important; } }
+  .say { min-height: 3.2em; }
+</style>

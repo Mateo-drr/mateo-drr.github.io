@@ -23,9 +23,9 @@ body {
   margin: 0; min-height: 100dvh; display: flex; flex-direction: column;
   font-family: var(--font); line-height: 1.6; overflow-wrap: break-word;
 }
-main { flex: 1; }
+main, main > article { flex: 1; display: flex; flex-direction: column; }
 ::selection { background: var(--ink); color: var(--on-ink); }
-.wrap { width: 100%; max-width: calc(var(--page) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
+.wrap { width: 100%; padding-inline: max(var(--gutter), (100% - var(--page)) / 2); }
 
 h1, h2, h3 { font-weight: 500; line-height: 1.15; letter-spacing: -0.012em; text-wrap: balance; margin: 0; }
 h1 { font-size: clamp(2.4rem, 5vw, 3.6rem); font-weight: 300; line-height: 1.12; letter-spacing: 0; }
@@ -44,6 +44,8 @@ a:hover { text-decoration-thickness: 2px; }
 .lead { font-size: clamp(1.2rem, 1.9vw, 1.4rem); line-height: 1.45; }
 .muted { color: var(--muted); }
 .num { font-variant-numeric: tabular-nums; }
+/* A short state next to a project's name. It is not a link, so it has no underline and no fill. */
+.tag { padding: 0.2em 0.7em; border: 1px solid var(--ink); border-radius: calc(var(--radius) * 0.6); color: var(--ink); font-size: 0.8rem; line-height: 1.3; white-space: nowrap; }
 .links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1.5rem; list-style: none; padding: 0; }
 
 /* The menu and the footer: plain text links, underlined when pointed at. */
@@ -55,12 +57,18 @@ a:hover { text-decoration-thickness: 2px; }
 @media (min-width: 56rem) {
   .split { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 3rem; align-items: baseline; }
 }
-.page { padding-block: 1rem var(--gap); }
+.page { flex: 1; padding-block: 1rem var(--gap); }
 .page.split { row-gap: 1.75rem; }
 /* Text that sits in the right column with nothing to its left. */
 @media (min-width: 56rem) {
   .aside { margin-left: calc((100% - 3rem) * 4 / 11 + 3rem); }
 }
+/* On the home page, text that moves over the city blurs it. Other pages have it out of focus already. */
+.veil {
+  background: color-mix(in srgb, var(--bg) 50%, transparent);
+  -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px);
+}
+@media (prefers-reduced-transparency: reduce) { .veil { background: var(--bg); } }
 /* Sections divided by hairlines. */
 .ruled > section + section { margin-top: clamp(2.5rem, 5vw, 3.75rem); padding-top: clamp(1.75rem, 3vw, 2.25rem); border-top: 1px solid var(--line); }
 
@@ -105,6 +113,30 @@ tbody th { font-weight: 600; }
 .choices label:has(:checked) { background: var(--ink-soft); color: var(--ink); border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .choices label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
 
+/* Figures on the project pages that can be tried out. Their own parts are styled in src/components/demos. */
+.demo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; container-type: inline-size; }
+.demo > .controls { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; align-items: end; }
+.demo > .say { max-width: 34rem; font-size: 1.05rem; }
+.demo > figcaption { max-width: 31rem; font-size: 0.92rem; }
+.demo [hidden] { display: none !important; }
+.demo svg { width: 100%; height: auto; display: block; }
+.demo svg text { fill: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
+.dial { display: grid; grid-template-columns: minmax(7.5rem, auto) minmax(0, 1fr) minmax(4rem, auto); gap: 0.2rem 1rem; align-items: center; max-width: 34rem; }
+.dial output { text-align: right; }
+.dial input { width: 100%; height: 2rem; margin: 0; accent-color: var(--ink); cursor: pointer; }
+@container (max-width: 26rem) {
+  .dial { grid-template-columns: 1fr auto; }
+  .dial input { grid-row: 2; grid-column: 1 / -1; }
+}
+.act {
+  min-height: 2.5rem; padding: 0.35rem 1.1rem; font: inherit; font-size: 0.92rem; line-height: 1.2; cursor: pointer;
+  color: var(--text); background: var(--surface); border: 1px solid var(--control); border-radius: var(--radius);
+}
+.act:hover { background: var(--ink-soft); }
+.act:disabled { color: var(--muted); border-color: var(--line); cursor: default; }
+.act[aria-pressed='true'] { background: var(--ink-soft); color: var(--ink); border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.acts { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
 /* Long-form text: project pages, notes and plain pages. */
 .prose > * + * { margin-top: 1.15rem; }
 .prose > :first-child { margin-top: 0; }
@@ -115,6 +147,7 @@ tbody th { font-weight: 600; }
 .prose :is(ul, ol) { padding-left: 1.2rem; }
 .prose li + li { margin-top: 0.5rem; }
 .prose li::marker { color: var(--muted); }
+.prose .demo li { margin: 0; }
 .prose img { max-width: 100%; height: auto; border-radius: calc(var(--radius) * 0.6); }
 .prose blockquote { margin-inline: 0; padding-left: 1.5rem; color: var(--muted); font-style: italic; }
 

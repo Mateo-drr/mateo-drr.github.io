@@ -1,11 +1,18 @@
 ---
 title: The Grid
 summary: A small world where creatures with genes look for food, meet and have children, meant to evolve on its own.
-status: In progress
+status: In development
 started: 2026-01-29
 links:
   - { label: Code, url: 'https://github.com/Mateo-drr/TheGrid' }
 ---
+
+import Videos from '../../components/Videos.astro';
+import World from '../../components/demos/World.astro';
+import perlin from '../../assets/projects/the-grid-video-1.jpg';
+import genetic from '../../assets/projects/the-grid-video-2.jpg';
+import crossover from '../../assets/projects/the-grid-video-3.jpg';
+import learning from '../../assets/projects/the-grid-video-4.jpg';
 
 ## The short version
 
@@ -39,9 +46,26 @@ for key in self.genes.keys():
         offspring[key] = other_program.genes[key]
 ```
 
+## A look at it
+
+<World>
+  The same rules in the browser, at 60 turns per second, on the part of the map where programs appear. Black is land. Point at a program to read its disk, and click to drop food. As in the original, all children appear at one point and push out whoever stands there. Two things differ: food only falls where you can see it, and children who starve stay gone.
+</World>
+
+## Watch it being built
+
+<Videos videos={[
+  { id: 'WNhiiYw1LrU', title: 'Perlin noise', about: '49 minutes, February 2026', frame: perlin },
+  { id: 'AWKTxIgyV1M', title: 'Genetic algorithms', about: '51 minutes, March 2026', frame: genetic },
+  { id: 'JcJsuajOmY0', title: 'Crossover and cleanup', about: '1 hour 13 minutes, December 2026', frame: crossover },
+  { id: '4x63NYqa-xQ', title: 'Reinforcement learning 101', about: '54 minutes, December 2026', frame: learning },
+]}>
+  Recordings of my screen while I write the code. They open on YouTube.
+</Videos>
+
 ## Limits
 
 - **Programs don't see food at the moment.** Food used to be a word on the map and is now an object, but the check still looks for the word. They only eat what they step on by accident.
 - **One meal lasts forever.** A program that has eaten is never marked as hungry again, so it can't starve. Children come back after they starve.
 - **Only the suit colour matters.** The other five genes are passed on but change nothing, so nothing is selected for yet.
-- **Nothing is learned.** When to move is a coin toss. The plan is to have programs learn it.
+- **Nothing is learned.** When to move is a coin toss. The plan is to have programs learn it. The fourth video starts on a neural network for that, which isn’t in the published code yet.

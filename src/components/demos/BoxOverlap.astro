@@ -1,0 +1,140 @@
+---
+// A box to move over a photo from the project, scored like the network's: overlap, corner error and their product.
+import { Image } from 'astro:assets';
+import cats from '../../assets/projects/visual-grounding-cats.jpg';
+import Choices from './Choices.astro';
+---
+
+<figure class="demo overlap">
+  <Choices
+    name="overlap-start"
+    legend="Put the box"
+    options={[{ value: 'network', label: 'Where the network put it' }, { value: '0.446', label: 'At 45%, its average on new photos' }, { value: '0.937', label: 'At 94%, its average in training' }]}
+  />
+  <p class="ask">“A cat standing on the wash basin with its head up”</p>
+  <div class="stage">
+    <Image src={cats} alt="A bathroom with two sinks and a dark cat in each. The one on the left has its head down, and the one on the right looks ahead. The photo is darkened in squares." widths={[400, 736]} sizes="(min-width: 32rem) 29rem, 90vw" />
+    <svg viewBox="0 0 256 256" role="group" aria-label="A dashed box around the cat on the right, and a box to move">
+      <rect class="target" />
+      <g class="box">
+        <rect class="body" tabindex="0" role="img" aria-label="Your box. Arrow keys move it, and with Shift they change its size." />
+        <circle class="corner" r="5" />
+      </g>
+    </svg>
+  </div>
+  <dl class="num">
+    <div><dt>Overlap</dt><dd data-iou></dd></div>
+    <div><dt>Error of the overlap</dt><dd data-giou></dd></div>
+    <div><dt>Error of the corners</dt><dd data-mse></dd></div>
+    <div><dt>Loss, both multiplied</dt><dd data-loss></dd></div>
+  </dl>
+  <figcaption class="muted"><slot /></figcaption>
+</figure>
+
+<script>
+  import { chosen, demo } from '../../lib/demo';
+
+  type Box = [number, number, number, number]; // left, top, right, bottom
+  const SIDE = 256; // the size of the photo for the network
+  const target: Box = [135.2, 71, 245.4, 165.3];
+  const network: Box = [21.6, 71.6, 103.4, 161.8];
+  const area = (b: Box) => Math.max(0, b[2] - b[0]) * Math.max(0, b[3] - b[1]);
+  const score = (b: Box) => {
+    const shared = area([Math.max(b[0], target[0]), Math.max(b[1], target[1]), Math.min(b[2], target[2]), Math.min(b[3], target[3])]);
+    const union = area(b) + area(target) - shared;
+    const hull = area([Math.min(b[0], target[0]), Math.min(b[1], target[1]), Math.max(b[2], target[2]), Math.max(b[3], target[3])]);
+    const iou = shared / union;
+    const giou = 1 - (iou - (hull - union) / hull);
+    const corners = b.reduce((sum, v, i) => sum + (v - target[i]!) ** 2, 0);
+    return { iou, giou, corners, loss: giou * corners };
+  };
+  /** The network's own box, or one moved to the left until the overlap is the one asked for. */
+  const start = (choice: string): Box => {
+    if (choice === 'network') return network;
+    const iou = Number(choice);
+    let [low, high] = [0, 80];
+    const at = (t: number): Box => [target[0] - t, target[1] + t * 0.4, target[2] - t * 0.7, target[3] + t * 0.1];
+    for (let i = 0; i < 30; i++) {
+      const mid = (low + high) / 2;
+      if (score(at(mid)).iou > iou) low = mid;
+      else high = mid;
+    }
+    return at(low);
+  };
+  demo('overlap', (figure, find) => {
+    const svg = find<SVGSVGElement>('svg');
+    const body = find<SVGRectElement>('.body');
+    const corner = find<SVGCircleElement>('.corner');
+    let box = start('network');
+    const place = (rect: SVGRectElement, [l, t, r, b]: Box) => {
+      for (const [k, v] of Object.entries({ x: l, y: t, width: r - l, height: b - t })) rect.setAttribute(k, String(v));
+    };
+    place(find<SVGRectElement>('.target'), target);
+    const draw = () => {
+      const [, , r, b] = box;
+      place(body, box);
+      corner.setAttribute('cx', String(r));
+      corner.setAttribute('cy', String(b));
+      const s = score(box);
+      find('[data-iou]').textContent = `${Math.round(s.iou * 100)}%`;
+      find('[data-giou]').textContent = s.giou.toFixed(2);
+      find('[data-mse]').textContent = Math.round(s.corners).toLocaleString('en');
+      find('[data-loss]').textContent = Math.round(s.loss).toLocaleString('en');
+    };
+    const shift = (dx: number, dy: number, resize: boolean) => {
+      let [l, t, r, b] = box;
+      if (resize) [r, b] = [Math.min(SIDE, Math.max(l + 8, r + dx)), Math.min(SIDE, Math.max(t + 8, b + dy))];
+      else {
+        dx = Math.min(SIDE - r, Math.max(-l, dx));
+        dy = Math.min(SIDE - b, Math.max(-t, dy));
+        [l, t, r, b] = [l + dx, t + dy, r + dx, b + dy];
+      }
+      box = [l, t, r, b];
+      draw();
+    };
+    let held: { x: number; y: number; resize: boolean } | null = null;
+    const spot = (event: PointerEvent) => {
+      const rect = svg.getBoundingClientRect();
+      return { x: ((event.clientX - rect.left) / rect.width) * SIDE, y: ((event.clientY - rect.top) / rect.height) * SIDE };
+    };
+    find('.box').addEventListener('pointerdown', (event) => {
+      held = { ...spot(event), resize: event.target === corner };
+      (event.currentTarget as Element).setPointerCapture(event.pointerId);
+    });
+    find('.box').addEventListener('pointermove', (event) => {
+      if (!held) return;
+      const to = spot(event);
+      shift(to.x - held.x, to.y - held.y, held.resize);
+      held = { ...to, resize: held.resize };
+    });
+    for (const type of ['pointerup', 'pointercancel'] as const) find('.box').addEventListener(type, () => (held = null));
+    body.addEventListener('keydown', (event) => {
+      const move = { ArrowLeft: [-3, 0], ArrowRight: [3, 0], ArrowUp: [0, -3], ArrowDown: [0, 3] }[event.key];
+      if (!move) return;
+      event.preventDefault();
+      shift(move[0]!, move[1]!, event.shiftKey);
+    });
+    figure.addEventListener('change', () => {
+      box = start(chosen(figure, 'start'));
+      draw();
+    });
+    draw();
+  });
+</script>
+
+<style>
+  /* The photo is dark in both modes, so the lines on it always use the light colours of the dark mode. */
+  .stage { position: relative; max-width: 29rem; color-scheme: dark; }
+  .stage :global(img) { display: block; width: 100%; height: auto; border-radius: calc(var(--radius) * 0.5); }
+  svg { position: absolute; inset: 0; height: 100%; }
+  rect { vector-effect: non-scaling-stroke; }
+  .target { fill: none; stroke: #fff; stroke-width: 2; stroke-dasharray: 7 5; }
+  .box { cursor: move; touch-action: none; }
+  .body { fill: var(--ink); fill-opacity: 0.2; stroke: var(--ink); stroke-width: 3; }
+  .body:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+  .corner { fill: var(--ink); stroke: #000; stroke-width: 1.5; cursor: nwse-resize; }
+  .ask { font-size: 1.05rem; }
+  dl { display: flex; flex-wrap: wrap; gap: 0.6rem 2.2rem; }
+  dt { font-size: 0.88rem; color: var(--muted); }
+  dd { margin: 0; font-size: 1.3rem; }
+</style>

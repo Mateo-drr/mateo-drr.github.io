@@ -1,7 +1,7 @@
 import { z } from 'astro/zod';
 
 const url = z.union([z.literal(''), z.url()]);
-const hex = z.string().regex(/^#[0-9a-f]{6}$/i, 'must be a colour like #8be9ff').transform((s) => s as `#${string}`);
+const hex = z.string().regex(/^#[0-9a-f]{6}$/i, 'must be a colour like #6ee2ff').transform((s) => s as `#${string}`);
 
 const palette = z.strictObject({
   label: z.string().min(1),
@@ -19,7 +19,7 @@ const schema = z
       focus: z.string().min(1),
     }),
     education: z.array(
-      z.strictObject({ degree: z.string().min(1), school: z.string().min(1), now: z.string().min(1).optional(), url: z.url() }),
+      z.strictObject({ degree: z.string().min(1), school: z.string().min(1), url: z.url() }),
     ),
     description: z.string().min(1).max(200),
     url: z.url(),

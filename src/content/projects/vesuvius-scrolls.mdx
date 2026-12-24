@@ -10,6 +10,15 @@ links:
   - { label: Code, url: 'https://github.com/debryu/VesuviusScrolls' }
 ---
 
+import Compare from '../../components/demos/Compare.astro';
+import found from '../../assets/projects/vesuvius-found.png';
+import ink from '../../assets/projects/vesuvius-ink.png';
+import Pictures from '../../components/demos/Pictures.astro';
+import once from '../../assets/projects/vesuvius-letter-once.png';
+import sixty from '../../assets/projects/vesuvius-letter-60.png';
+import many from '../../assets/projects/vesuvius-letter-360.png';
+import letter from '../../assets/projects/vesuvius-letter-ink.png';
+
 ## The short version
 
 Mount Vesuvius burnt hundreds of papyrus scrolls in Herculaneum, and most are too fragile to open. The [Vesuvius Challenge](https://scrollprize.org) scans them with X-rays and asks for software that finds the ink. We adapted RepMode, a network made for microscope images, to this task.
@@ -38,6 +47,13 @@ I later added the mixture of experts to [torch-omni-tool](/projects/torch-omni-t
 
 ## Results
 
+<Compare name="fragment"
+  left={[{ label: 'What the network found', src: found, alt: 'A noisy grey picture made of small squares, with faint shapes of letters.' }]}
+  right={{ label: 'Where the ink really is', src: ink, alt: 'The same area with the ink in white. Several Greek letters are visible.' }}
+>
+  A piece of one labelled fragment, from our slides. Drag the line to compare.
+</Compare>
+
 The loss from our slides, the average of cross-entropy and Dice. Lower is better.
 
 | Version | Loss |
@@ -53,6 +69,15 @@ The biggest step came with the buckets, which also dropped the augmentations. In
 ## Asking more than once
 
 The network can be sure and wrong. To see where, we kept dropout switched on while predicting, which makes every answer a little different, and averaged many of them. On the letter in our slides, one prediction is mostly noise. The average of 60 shows a faint trace of it, and 360 looks about the same.
+
+<Pictures name="dropout" legend="Predictions averaged" wide={22} views={[
+  { label: '1', src: once, alt: 'A square of strong noise.', text: 'One prediction.' },
+  { label: '60', src: sixty, alt: 'A softer picture with a faint trace of the letter.', text: 'The average of 60 predictions.' },
+  { label: '360', src: many, alt: 'Almost the same picture as with 60.', text: 'The average of 360 predictions.' },
+  { label: 'The real ink', src: letter, alt: 'The letter in white on black.', text: 'The label of the same place.' },
+]}>
+  The letter from our slides.
+</Pictures>
 
 ## Limits
 

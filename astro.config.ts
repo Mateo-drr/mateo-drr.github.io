@@ -24,6 +24,9 @@ export default defineConfig({
   trailingSlash: 'always',
   compressHTML: true,
   integrations: [mdx(), sitemap()],
+  // The oldest browsers that know `light-dark()`, which every colour here needs. Without this, the build drops
+  // the prefix that Safari 17 needs for the blur behind text.
+  vite: { build: { cssTarget: ['chrome123', 'edge123', 'firefox120', 'safari17.5'] } },
   markdown: { shikiConfig: { theme: 'css-variables' } }, // code colours come from the palette
   // The fonts live in the repo, so visitors and the build never contact a font service.
   fonts: [

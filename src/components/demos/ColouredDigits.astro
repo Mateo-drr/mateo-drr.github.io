@@ -1,0 +1,61 @@
+---
+// Forty real MNIST digits, painted with the rules of the dataset. `name` has to be unique on the page.
+import data from '../../data/colored-mnist.json';
+import sheet from '../../assets/projects/mnist-sheet.png';
+import Choices from './Choices.astro';
+
+const labels = data.digits.map((d, i) => Number(d > 4) ^ Number(data.flipped.includes(i)));
+---
+
+<figure class="demo digits">
+  <div class="controls">
+    <Choices name="digits-set" legend="Set" options={[{ value: '8', label: 'Training 1' }, { value: '4', label: 'Training 2' }, { value: '36', label: 'Test' }]} />
+    <Choices name="digits-clue" legend="Answer by" options={[{ value: 'colour', label: 'Colour alone' }, { value: 'shape', label: 'Shape alone' }]} />
+  </div>
+  <p class="say num" aria-live="polite"></p>
+  <div class="grid" role="img" aria-label="Forty handwritten digits in red and green on black. Those that the chosen clue gets wrong are crossed out.">
+    {data.digits.map((_, i) => <div data-label={labels[i]}><i style={`mask-image: url(${sheet.src}); mask-position: ${((i % 8) / 7) * 100}% ${(Math.floor(i / 8) / 4) * 100}%`} /></div>)}
+  </div>
+  <figcaption class="muted"><slot /></figcaption>
+</figure>
+
+<script>
+  import data from '../../data/colored-mnist.json';
+  import { chosen, demo } from '../../lib/demo';
+
+  demo('digits', (figure, find) => {
+    const cells = [...find('.grid').children] as HTMLElement[];
+    const update = () => {
+      const swapped = new Set(data.order.slice(0, Number(chosen(figure, 'set'))));
+      const byColour = chosen(figure, 'clue') === 'colour';
+      let right = 0;
+      cells.forEach((cell, i) => {
+        const label = Number(cell.dataset['label']);
+        const colour = label ^ Number(swapped.has(i));
+        const answer = byColour ? colour : Number(data.digits[i]! > 4);
+        cell.dataset['colour'] = String(colour);
+        cell.classList.toggle('wrong', answer !== label);
+        right += Number(answer === label);
+      });
+      find('.say').textContent = byColour
+        ? `Red means 0 to 4, green means 5 to 9. That is right for ${right} of the 40.`
+        : `The digit itself is right for ${right} of the 40, whatever its colour. The other ${40 - right} have a wrong label.`;
+    };
+    figure.addEventListener('change', update);
+    update();
+  });
+</script>
+
+<style>
+  .grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; max-width: 38rem; }
+  .grid div { position: relative; aspect-ratio: 1; background: #000; border-radius: 4px; padding: 8%; outline: 1px solid transparent; }
+  i { display: block; width: 100%; height: 100%; mask-size: 800% 500%; mask-repeat: no-repeat; background: #f33; forced-color-adjust: none; }
+  .grid :global([data-colour='1']) i { background: #2e2; }
+  .grid :global(.wrong) i { opacity: 0.8; }
+  .grid :global(.wrong)::after {
+    content: ''; position: absolute; inset: 0; border-radius: 4px; forced-color-adjust: none;
+    background: linear-gradient(to top right, transparent calc(50% - 2px), #fff calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 2px));
+  }
+  .say { min-height: 3.2em; }
+  @container (max-width: 32rem) { .grid { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+</style>

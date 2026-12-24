@@ -1,0 +1,57 @@
+---
+// How much of the credit each answer gets: all of it for the right digit, or shared with its neighbours.
+import Choices from './Choices.astro';
+import Dial from './Dial.astro';
+---
+
+<figure class="demo credit">
+  <Choices name="credit-loss" legend="Loss" options={[{ value: 'near', label: 'With credit for near misses' }, { value: 'plain', label: 'Normal' }]} />
+  <Dial id="credit-digit" label="Right digit" min={0} max={9} value={4} />
+  <div class="columns num" role="img" aria-label="Column chart of the credit for each digit from 0 to 9">
+    {Array.from({ length: 10 }, (_, d) => <div><b></b><i></i><span>{d}</span></div>)}
+  </div>
+  <p class="say num" aria-live="polite"></p>
+  <figcaption class="muted"><slot /></figcaption>
+</figure>
+
+<script>
+  import { chosen, demo } from '../../lib/demo';
+
+  /** The same row of the matrix as in the code above, with sigma = 1. */
+  const credit = (digit: number) => {
+    const row = Array.from({ length: 10 }, (_, d) => Math.exp(-((d - digit) ** 2) / 2));
+    const sum = row.reduce((a, b) => a + b);
+    return row.map((v) => v / sum);
+  };
+  demo('credit', (figure, find) => {
+    const update = () => {
+      const digit = Number(find<HTMLInputElement>('input[type=range]').value);
+      const near = chosen(figure, 'loss') === 'near';
+      const row = near ? credit(digit) : Array.from({ length: 10 }, (_, d) => Number(d === digit));
+      find('output').textContent = String(digit);
+      [...find('.columns').children].forEach((column, d) => {
+        (column as HTMLElement).style.setProperty('--v', String(row[d]));
+        column.classList.toggle('right', d === digit);
+        column.querySelector('b')!.textContent = row[d]! >= 0.005 ? `${Math.round(row[d]! * 100)}%` : '';
+      });
+      const other = digit < 9 ? digit + 1 : digit - 1;
+      find('.say').textContent = near
+        ? `When the right digit is ${digit}, ${digit} gets ${Math.round(row[digit]! * 100)}% of the credit and ${other} gets ${Math.round(row[other]! * 100)}%.`
+        : `Only ${digit} counts. Writing ${other} is as wrong as writing ${digit < 5 ? 9 : 0}.`;
+    };
+    figure.addEventListener('input', update);
+    update();
+  });
+</script>
+
+<style>
+  .columns { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 2px; max-width: 34rem; height: 13rem; }
+  .columns div { display: grid; grid-template-rows: 1fr auto auto; justify-items: center; }
+  .columns b { align-self: end; font-size: 0.82rem; font-weight: 500; color: var(--muted); }
+  .columns i { width: min(70%, 2rem); height: calc(9.5rem * var(--v, 0)); min-height: 1px; background: var(--muted); border-radius: 4px 4px 0 0; }
+  .columns span { width: 100%; text-align: center; padding-top: 0.3rem; border-top: 1px solid var(--control); }
+  .columns :global(.right) i { background: var(--ink); }
+  .columns :global(.right) :is(b, span) { color: var(--text); font-weight: 700; }
+  @container (max-width: 26rem) { .columns b { font-size: 0.72rem; } }
+  @media (prefers-reduced-motion: no-preference) { .columns i { transition: height 0.25s; } }
+</style>

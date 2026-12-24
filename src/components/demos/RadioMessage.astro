@@ -1,0 +1,87 @@
+---
+// Builds the LoRaWAN message of the master board: channel, type, value, six times.
+import Choices from './Choices.astro';
+import Dial from './Dial.astro';
+---
+
+<figure class="demo radio">
+  <Choices name="radio-place" legend="Board" options={[{ value: '0', label: 'Outdoors' }, { value: '1', label: 'Indoors' }]} />
+  <Dial id="radio-temp" label="Temperature" min={-10} max={45} step={0.1} value={14.2} />
+  <Dial id="radio-hum" label="Humidity" min={0} max={100} step={0.5} value={71} />
+  <Dial id="radio-light" label="Light" min={0} max={5000} step={1} value={1840} />
+  <div class="bytes" role="group" aria-label="The message in hexadecimal"></div>
+  <p class="say" aria-live="polite"></p>
+  <figcaption class="muted"><slot /></figcaption>
+</figure>
+
+<script>
+  import { chosen, demo } from '../../lib/demo';
+
+  interface Kind { name: string; type: number; bytes: number; scale: number; unit: string; rule: string }
+  const kinds: Kind[] = [
+    { name: 'temperature', type: 0x67, bytes: 2, scale: 10, unit: ' °C', rule: 'in tenths of a degree' },
+    { name: 'humidity', type: 0x68, bytes: 1, scale: 2, unit: '%', rule: 'in halves of a percent' },
+    { name: 'light', type: 0x65, bytes: 2, scale: 1, unit: ' lux', rule: 'as a whole number' },
+  ];
+  const hex = (n: number) => n.toString(16).toUpperCase().padStart(2, '0');
+
+  demo('radio', (figure, find) => {
+    const dials = [...figure.querySelectorAll<HTMLInputElement>('input[type=range]')];
+    const values = [[14.2, 71, 1840], [21.5, 48, 310]];
+    const list = find('.bytes');
+    let pointed = 0;
+
+    const parts = () => values.flatMap((place, p) => kinds.map((kind, k) => {
+      const raw = Math.round(place[k]! * kind.scale) & (kind.bytes === 2 ? 0xffff : 0xff);
+      return { place: p, kind, value: place[k]!, channel: p * 3 + k + 1, data: kind.bytes === 2 ? [raw >> 8, raw & 255] : [raw] };
+    }));
+    const explain = () => {
+      const part = parts()[pointed]!;
+      find('.say').textContent = `Channel ${part.channel} is the ${part.kind.name} ${part.place ? 'indoors' : 'outdoors'}. ${hex(part.kind.type)} stands for ${part.kind.name}, and ${part.data.map(hex).join(' ')} is ${part.value.toFixed(part.kind.scale > 1 ? 1 : 0)}${part.kind.unit}, sent ${part.kind.rule}.`;
+      [...list.children].forEach((el, i) => el.setAttribute('aria-pressed', String(i === pointed)));
+    };
+    const update = () => {
+      parts().forEach((part, i) => {
+        const button = (list.children[i] as HTMLButtonElement | undefined) ?? list.appendChild(Object.assign(document.createElement('button'), { type: 'button' }));
+        button.innerHTML = [part.channel, part.kind.type, ...part.data].map((n, k) => `<span class="${['channel', 'type'][k] ?? 'data'}">${hex(n)}</span>`).join('');
+      });
+      explain();
+    };
+    const place = () => Number(chosen(figure, 'place'));
+    const show = () => dials.forEach((dial, k) => {
+      dial.value = String(values[place()]![k]);
+      dial.nextElementSibling!.textContent = Number(dial.value).toFixed(kinds[k]!.scale > 1 ? 1 : 0) + kinds[k]!.unit;
+    });
+    figure.addEventListener('input', (event) => {
+      const k = dials.indexOf(event.target as HTMLInputElement);
+      if (k >= 0) {
+        values[place()]![k] = Number(dials[k]!.value);
+        pointed = place() * 3 + k;
+      } else pointed = place() * 3;
+      show();
+      update();
+    });
+    for (const type of ['pointerover', 'focusin', 'click']) {
+      list.addEventListener(type, (event) => {
+        const i = [...list.children].indexOf((event.target as Element).closest('button')!);
+        if (i >= 0 && i !== pointed) {
+          pointed = i;
+          explain();
+        }
+      });
+    }
+    show();
+    update();
+  });
+</script>
+
+<style>
+  .bytes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .bytes :global(button) {
+    display: flex; gap: 0.4rem; padding: 0.5rem 0.7rem; cursor: pointer; color: var(--text); font: 500 1rem/1 var(--code-font);
+    background: var(--surface); border: 1px solid var(--line); border-radius: calc(var(--radius) * 0.35);
+  }
+  .bytes :global(button[aria-pressed='true']) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: var(--ink-soft); }
+  .bytes :global(:is(.channel, .type)) { color: var(--muted); }
+  .say { min-height: 4.8em; }
+</style>

@@ -23,8 +23,7 @@ export default defineSite({
     { degree: 'Master’s in Artificial Intelligence Systems', school: 'University of Trento', url: 'https://www.unitn.it/en' },
     {
       degree: 'Bachelor’s in Computer and Electronics Engineering',
-      school: 'Instituto Politécnico de Leiria',
-      now: 'Universidade de Leiria e Oeste',
+      school: 'Universidade de Leiria e Oeste',
       url: 'https://www.ulo.pt/en/',
     },
   ],
@@ -58,13 +57,15 @@ export default defineSite({
   /**
    * A palette is one colour: the light. Links, buttons and everything that glows are worked out from
    * it. The room and the text stay the same. The build fails if any of it would be too faint to see.
-   * To add one, copy a line.
+   * To add one, copy a line. The city behind the pages uses the four ids below, so keep them.
+   * These four are the colours of Sam, Clu's followers, the Black Guard and Kevin Flynn in ggsci, a chart
+   * palette inspired by Tron: Legacy (github.com/nanxstats/ggsci). They are not official values.
    */
   palettes: {
-    cyan: { label: 'Cyan', light: '#8be9ff' },
-    orange: { label: 'Orange', light: '#ff9d45' },
-    red: { label: 'Red', light: '#ff6a55' },
-    white: { label: 'White', light: '#eef3f5' },
+    cyan: { label: 'Cyan', light: '#6ee2ff' },
+    orange: { label: 'Orange', light: '#f79d1e' },
+    red: { label: 'Red', light: '#ff410d' },
+    white: { label: 'White', light: '#d0dfe6' },
   },
 
   // What visitors can change from "Appearance" in the footer. [] removes the button.

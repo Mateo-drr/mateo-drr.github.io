@@ -7,6 +7,8 @@ links:
   - { label: Code and report, url: 'https://github.com/debryu/Visual-Grounding' }
 ---
 
+import BoxOverlap from '../../components/demos/BoxOverlap.astro';
+
 ## The short version
 
 You give the model a photo and a sentence such as “the zebra on the left”, and it returns a box. We wanted to design our own solution instead of following a paper, so we joined three pretrained models: CLIP, BERT and the backbone of a Faster R-CNN detector.
@@ -23,7 +25,7 @@ It learned the training photos almost perfectly and new ones only partly. On ave
 
 CLIP takes a few seconds per photo, so this step was run once and its results were saved. The loss multiplies two errors: how badly the boxes overlap, and how far apart their corners are. Either one alone worked worse.
 
-By the git history, the final network and the script that applies CLIP and BERT to the dataset are my part.
+I wrote the final network and the script that runs CLIP and BERT on the dataset. Nicola and I both worked on the versions before it.
 
 ## Results
 
@@ -34,6 +36,10 @@ Average overlap (intersection over union) on RefCOCOg:
 | Final model, 256-pixel images | 0.937 | 0.446 |
 | Without the last skip connection and normalization | 0.935 | 0.425 |
 | First design, 128-pixel images | 0.909 | 0.330 |
+
+<BoxOverlap>
+  A photo from the COCO dataset, as the network sees it: already darkened by CLIP. The dashed box is the right answer, and the network chose the other cat. Drag its box or the corner, and watch the loss. The boxes that our notebook printed on the photo were removed and drawn again here.
+</BoxOverlap>
 
 We also trained the first design without one of its helpers, and recorded only the loss. Without CLIP, the validation loss rose from 331 to 419. Without BERT, even the training loss stayed more than 30 times higher, since the model can't know which object is meant.
 

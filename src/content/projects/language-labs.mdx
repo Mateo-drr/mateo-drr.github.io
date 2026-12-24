@@ -6,6 +6,8 @@ links:
   - { label: Code, url: 'https://github.com/Mateo-drr/NLULabs' }
 ---
 
+import Bars from '../../components/demos/Bars.astro';
+
 ## The short version
 
 These are my exercises for the Natural Language Understanding course at the University of Trento. The first eight use classic tools: word statistics, text classifiers, taggers and grammars. The last three train neural networks to predict the next word, to understand flight requests and to find opinions in reviews.
@@ -43,6 +45,26 @@ Lab 11 has two parts:
 
 - **Movie reviews.** BERT first removes the sentences that only state facts. A simpler classifier then decides if the review is positive. Without the first step it is right 84.5% of the time, and with it 88.5%.
 - **Laptop reviews.** BERT marks the parts of a laptop that people mention, and whether they liked them. It finds the parts well (F1 of 0.907) but often gets the opinion wrong (0.416).
+
+## The numbers side by side
+
+<Bars name="labs" legend="Task" groups={[
+  { label: 'Next word', max: 220, digits: 1, text: 'Perplexity, where a shorter bar is better.', items: [
+    { label: 'Simple recurrent network', values: [212.5] }, { label: 'LSTM', values: [208.1] }, { label: '+ dropout', values: [206.9] },
+    { label: '+ AdamW', values: [199.7] }, { label: '+ shared weights', values: [192.6] }, { label: '+ variational dropout', values: [189.6] },
+  ] },
+  { label: 'Flight requests', max: 1, digits: 3, keys: ['Slots', 'Intent'], text: 'F1, where 1 is perfect.', items: [
+    { label: 'LSTM', values: [0.927, 0.92] }, { label: 'LSTM reading both ways', values: [0.946, 0.958] }, { label: 'BERT', values: [0.956, 0.975] },
+  ] },
+  { label: 'Movie reviews', max: 100, digits: 1, text: 'Percent of the reviews judged correctly.', items: [
+    { label: 'All sentences', values: [84.5] }, { label: 'Facts removed first', values: [88.5] },
+  ] },
+  { label: 'Laptop reviews', max: 1, digits: 3, text: 'F1, where 1 is perfect.', items: [
+    { label: 'Finding the parts', values: [0.907] }, { label: 'And the opinion', values: [0.416] },
+  ] },
+]}>
+  Every bar starts at zero.
+</Bars>
 
 ## Limits
 

@@ -13,6 +13,7 @@ import LineChart from '../../components/LineChart.astro';
 import Photos from '../../components/Photos.astro';
 import arm from '../../assets/projects/lung-ultrasound-arm.jpg';
 import plate from '../../assets/projects/lung-ultrasound-plate.jpg';
+import TiltScan from '../../components/demos/TiltScan.astro';
 
 ## The short version
 
@@ -47,6 +48,10 @@ To learn what a well placed probe looks like, I moved it along eight paths over 
 | How fast confidence falls with depth | −0.51 |
 | Average brightness | 0.18 |
 | How much fine detail there is | −0.05 |
+
+<TiltScan>
+  The middle of 41 of these images, one for every degree. The bright line is the echo of the plate, and it is strongest when the probe points straight at it. With meat on top, it is much harder to see. The drawing isn't to scale.
+</TiltScan>
 
 Confidence comes from a map that estimates how much of the signal reaches each point, by [Karamalis et al.](https://doi.org/10.1016/j.media.2012.07.005) A linear regression set the weights. Its target was a bell curve: 1 in the middle of the path, about 0.7 at 5° and almost 0 at 20°.
 

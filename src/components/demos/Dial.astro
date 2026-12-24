@@ -1,0 +1,11 @@
+---
+// A slider with its name on the left and its value on the right.
+interface Props { id: string; label: string; min: number; max: number; step?: number; value: number; show?: string }
+const { id, label, min, max, step = 1, value, show = String(value) } = Astro.props;
+---
+
+<div class="dial">
+  <label for={id}>{label}</label>
+  <input id={id} type="range" min={min} max={max} step={step} value={value} autocomplete="off" />
+  <output class="num" for={id}>{show}</output>
+</div>

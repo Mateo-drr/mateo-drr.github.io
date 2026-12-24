@@ -8,11 +8,16 @@ links:
   - { label: First version, url: 'https://github.com/Mateo-drr/PDM' }
 ---
 
+import Crops from '../../components/demos/Crops.astro';
+import Pictures from '../../components/demos/Pictures.astro';
+import control from '../../assets/projects/greenhouse-app-control.png';
+import graphs from '../../assets/projects/greenhouse-app-graphs.png';
+
 ## The short version
 
 The app connects to a microcontroller over Bluetooth Low Energy and shows its temperature, humidity and light as live graphs. It was written in Java for a course on mobile development, then extended to work with our [greenhouse controller](/projects/greenhouse-controller/).
 
-This page is about the later version, on the branch `SCE`.
+This page is about the later version, on the branch `SCE`. [A video on YouTube](https://www.youtube.com/watch?v=WT9ojvMCGUo) shows it working with the controller.
 
 ## Talking to the greenhouse
 
@@ -32,6 +37,17 @@ The live view goes round humidity, temperature and light in steps of five second
 - **Plant presets.** Limits for temperature, humidity and light for nine crops, from carrots to tomatoes, and one you fill in yourself.
 - **History.** A bar chart with the highest and lowest temperature and humidity of the last five days it was used.
 - **Accounts.** Login, profile photo and history are kept in Firebase.
+
+<Crops>
+  The temperature limits of the nine presets in the app.
+</Crops>
+
+<Pictures name="app" legend="Screen" wide={18} views={[
+  { label: 'Manual control', src: control, alt: 'App screen with switches for the window, the heating, the watering and the light.', text: 'The screen that switches things by hand.' },
+  { label: 'Live graphs', src: graphs, alt: 'App screen with live line graphs of the readings.', text: 'The readings as they come in.' },
+]}>
+  Two screens of the app.
+</Pictures>
 
 The first version had the login, the profile and the graphs. Its light graph used the phone's own sensor.
 

@@ -1,12 +1,21 @@
 ---
 title: Image compression
 summary: A neural network that shrinks photos to a few bytes per block and rebuilds them. In my thesis it beat JPEG on SSIM, a measure of visual similarity.
-status: Began as a bachelor’s thesis with Gonçalo Lopes, Instituto Politécnico de Leiria
+status: Began as a bachelor’s thesis with Gonçalo Lopes, Universidade de Leiria e Oeste
 started: 2020-10-11
 report: Thesis in Portuguese
 links:
   - { label: Code, url: 'https://github.com/Mateo-drr/CompressiveCAE' }
 ---
+
+import Curves from '../../components/demos/Curves.astro';
+import Compare from '../../components/demos/Compare.astro';
+import rates from '../../data/compression.json';
+import original from '../../assets/projects/compression-original.jpg';
+import car1 from '../../assets/projects/compression-1.jpg';
+import car2 from '../../assets/projects/compression-2.jpg';
+import car3 from '../../assets/projects/compression-3.jpg';
+import car4 from '../../assets/projects/compression-4.jpg';
 
 ## The short version
 
@@ -40,11 +49,34 @@ class STEFunction(torch.autograd.Function):
 
 ## What the thesis found
 
+<Compare name="car" legend="Settings"
+  left={[
+    { label: 'A', src: car1, alt: 'A yellow car, rebuilt by the network.', text: 'PSNR 39.68, SSIM 0.991.' },
+    { label: 'B', src: car2, alt: 'The same car, rebuilt with other settings.', text: 'PSNR 38.20, SSIM 0.994.' },
+    { label: 'C', src: car3, alt: 'The same car, rebuilt with other settings.', text: 'PSNR 37.13, SSIM 0.982.' },
+    { label: 'D', src: car4, alt: 'The same car, rebuilt with other settings.', text: 'PSNR 31.70, SSIM 0.969.' },
+  ]}
+  right={{ label: 'Original', src: original, alt: 'A photo of a yellow car.' }}
+>
+  A photo rebuilt by the network on this page at four settings, with the scores printed in the thesis. Higher is better for both. The pictures were cut out of the thesis, so they went through one more compression.
+</Compare>
+
 An earlier project could already cut moving objects out of a video and keep the background still. The idea was to compress those objects with a network trained for their kind, such as cars.
 
 We built and compared two networks. The one on this page follows [Theis et al.](https://arxiv.org/abs/1703.00395) with larger blocks. The other keeps a dictionary of 256 patterns and stores only their numbers.
 
 - **Against JPEG.** The network on this page wins on SSIM. The one with the dictionary comes close on PSNR. Neither beats JPEG on both.
+<Curves
+  name="rate" x={[0, 2.6]} xTicks={[0, 0.5, 1, 1.5, 2, 2.5]} xName="Bits per pixel" yName="picture quality" digits={[2, 2]} start={0.7} dots
+  groups={[{ id: 'measure', legend: 'Measure', options: [{ value: 'ssim', label: 'SSIM' }, { value: 'psnr', label: 'PSNR' }] }]}
+  views={{
+    ssim: { y: [0.7, 1], yTicks: [0.7, 0.8, 0.9, 1], text: 'On SSIM the network is ahead of both.', lines: [{ name: 'This network', points: rates.ssim.net }, { name: 'JPEG', points: rates.ssim.jpeg }, { name: 'Dictionary', points: rates.ssim.vq }] },
+    psnr: { y: [24, 36], yTicks: [24, 28, 32, 36], text: 'On PSNR it falls behind, and the dictionary comes close to JPEG.', lines: [{ name: 'This network', points: rates.psnr.net }, { name: 'JPEG', points: rates.psnr.jpeg }, { name: 'Dictionary', points: rates.psnr.vq }] },
+  }}
+>
+  Size against quality on the Kodak photos, read from the plots in the thesis. Up and to the left is better.
+</Curves>
+
 - **Size of the file.** This network is the better of the two for small files, and the dictionary for larger ones.
 - **Size of the picture.** The same photos compress better when they are larger.
 - **Kind of object.** A network trained on cars is no better at cars than at other photos. That made the planned step of recognizing the object first unnecessary.

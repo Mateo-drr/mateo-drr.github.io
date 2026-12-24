@@ -2,7 +2,8 @@
 import { Font } from 'astro:assets';
 import site from '../../site.config';
 import Appearance from '../components/Appearance.astro';
-import { getNav, getNotes, profileLinks } from '../lib/content';
+import City from '../components/City.astro';
+import { getNav, hasNotes, profileLinks } from '../lib/content';
 import { modes, swatches, themeCss } from '../lib/theme';
 import '../styles/global.css';
 
@@ -11,13 +12,15 @@ interface Props {
   description?: string;
   article?: boolean;
   noindex?: boolean;
+  /** The home page only: the city is in focus until text moves over it. */
+  clear?: boolean;
 }
-const { title, description = site.description, article = false, noindex = false } = Astro.props;
+const { title, description = site.description, article = false, noindex = false, clear = false } = Astro.props;
 
 const pageTitle = title ? `${title} · ${site.name}` : site.name;
 const canonical = new URL(Astro.url.pathname, site.url).href;
 const nav = await getNav();
-const hasNotes = (await getNotes()).length > 0;
+const showFeed = await hasNotes();
 const { theme } = site;
 // Which saved choices are still valid, so removing a palette can't leave a visitor with a broken page.
 const allowed = Object.fromEntries(
@@ -34,7 +37,7 @@ const person = {
   worksFor: { '@type': 'Organization', name: site.job.company, url: site.job.url },
   workLocation: { '@type': 'Place', name: site.job.place },
   knowsAbout: site.job.focus,
-  alumniOf: site.education.map((d) => ({ '@type': 'CollegeOrUniversity', name: d.now ?? d.school, url: d.url })),
+  alumniOf: site.education.map((d) => ({ '@type': 'CollegeOrUniversity', name: d.school, url: d.url })),
   sameAs: profileLinks.filter((l) => l.url.startsWith('http')).map((l) => l.url),
 };
 ---
@@ -56,7 +59,7 @@ const person = {
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    {hasNotes && <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" />}
+    {showFeed && <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" />}
     <meta property="og:title" content={title ?? site.name} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={article ? 'article' : 'website'} />
@@ -79,6 +82,7 @@ const person = {
     <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />
   </head>
   <body>
+    <City soft={!clear} />
     <a class="skip" href="#main">Skip to content</a>
     <header class="bar top">
       <div class="wrap">
@@ -128,13 +132,13 @@ const person = {
       }
     </script>
     <main id="main"><slot /></main>
-    <footer class="bar">
+    <footer class:list={['bar', { veil: clear }]}>
       <div class="wrap close">
         <ul class="links main">
           {profileLinks.map(({ label, url }) => <li><a href={url} rel="me">{label}</a></li>)}
         </ul>
         <ul class="links">
-          {hasNotes && <li><a href="/rss.xml">RSS</a></li>}
+          {showFeed && <li><a href="/rss.xml">RSS</a></li>}
           {site.sourceUrl && <li><a href={site.sourceUrl}>Site source</a></li>}
           {site.visitorControls.length > 0 && <li><Appearance /></li>}
         </ul>
